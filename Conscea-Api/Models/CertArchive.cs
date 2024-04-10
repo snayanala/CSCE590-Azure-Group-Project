@@ -21,13 +21,3 @@ public class CertArchive
     public Account Account { get; set; }
     public CertInfo CertInfo { get; set; }
 }
-
-
-protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    modelBuilder.Entity<CertArchive>()
-        .Property(ca => ca.ExpireDate)
-        .HasComputedColumnSql(
-            "CASE WHEN [CertInfo].[Expire] = 1 THEN DATEADD(year, 1, [CertifiedDate]) ELSE DateTime.MaxValue END");
-}
-

@@ -1,7 +1,7 @@
 namespace Conscea_Api.Models.DTOs;
 
 
-public class AccountEntryDTO
+public class AccountDTO
 {
     public int Id { get; set; }
     public string Username { get; set; }
