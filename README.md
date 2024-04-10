@@ -51,8 +51,11 @@ TODO: Describe how to run the tests.
 > TODO#4: Renewing the certificate can mean changing the `CertArchive.ExpireDate` or `CertArchive.CertifiedDate`?
 
 
+[![](https://mermaid.ink/img/pako:eNqFk1FPwjAUhf_KTZ80gQT1yb0YIqIEVAL6YvZS18vWWFpz1y1O4L_bMgabwuzL0va7ueee9axYZASygCENJI-JL0MNbvWjyGTawqrc-iXdtr5GAqbjDgzHByS1JHV8QIaSUvvEl3gamfD_iLsllwpea22ihNPZRe-82k8To_EIsQfgnrhoaTEz6s_t2dXlrv41RdJOYqNDzuldak7FjpsnfCBjTO0BeTdGNQxLn7WS2nUqmU35uUWyI70wda9_C9wyld8QMowD6L91r3u9kJ2ueipFV_x3Rgj9EQwzLdyNtlylbeUTzFG1aOIWY0PF6YHvvj6laxkyL18uZOQqnHFKClgYggsokBMYrYqbSkfNkz5Ficyxbkv1Klue4N7NY84dMOGlQNNgpxDFwF9MW8hyKI81FDdjAxvT7a7XjTkCeOA5_vrnR7mQzVD5ti8mZKzDlkguA8KldOtFyGyCLjHMk4LThzdv4zieWTMvdMQCSxl2WPbpxe9yXR2ikNbQY5n6bfg3P97uGEk?type=png)](https://mermaid.live/edit#pako:eNqFk1FPwjAUhf_KTZ80gQT1yb0YIqIEVAL6YvZS18vWWFpz1y1O4L_bMgabwuzL0va7ueee9axYZASygCENJI-JL0MNbvWjyGTawqrc-iXdtr5GAqbjDgzHByS1JHV8QIaSUvvEl3gamfD_iLsllwpea22ihNPZRe-82k8To_EIsQfgnrhoaTEz6s_t2dXlrv41RdJOYqNDzuldak7FjpsnfCBjTO0BeTdGNQxLn7WS2nUqmU35uUWyI70wda9_C9wyld8QMowD6L91r3u9kJ2ueipFV_x3Rgj9EQwzLdyNtlylbeUTzFG1aOIWY0PF6YHvvj6laxkyL18uZOQqnHFKClgYggsokBMYrYqbSkfNkz5Ficyxbkv1Klue4N7NY84dMOGlQNNgpxDFwF9MW8hyKI81FDdjAxvT7a7XjTkCeOA5_vrnR7mQzVD5ti8mZKzDlkguA8KldOtFyGyCLjHMk4LThzdv4zieWTMvdMQCSxl2WPbpxe9yXR2ikNbQY5n6bfg3P97uGEk)
+
 
 ```mermaid
+erDiagram
     Account {
         int             Id PK, FK
         string          FirstName
