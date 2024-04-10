@@ -53,7 +53,6 @@ TODO: Describe how to run the tests.
 
 
 ```mermaid
-erDiagram
     Account {
         int             Id PK, FK
         string          FirstName
