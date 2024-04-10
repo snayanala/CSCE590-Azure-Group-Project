@@ -38,44 +38,47 @@ TODO: Describe how to run the tests.
 # DB Design
 
 **Notes:**
-- For the sake of simplicity, all `string` types translate to `VARCHAR(100)` in SQL.
-
-- Using the `Account` name instead of `User`, to keep further changes in the backend to a minimum.
-
 - All attributes with no examples, have the same name in the excel files and thus will take the same values.
  
-- If attribute `CertInfo.expire` is set to "True", the user should receive a notification when a certificate expires and ask them to renew it (change the `CertArchive.expireDate`).
+- If attribute `CertInfo.Expire` is set to "True", the user should receive a notification when a certificate expires, that asks them to renew it.
 
-> TODO: `CertInfo.expire` **does not** contradict with `CertArchive.expireDate`? So either one expires sooner, the system should prompt the user? Or does the `CertArchive.expireDate` should be set based on the `CertInfo.expire`?
+> TODO#1: check if this logic is good?
+> TODO#2: check if my implementation if this logic is correct?
+- If `CertInfo.Expire` == 1, then `CertArchive.ExpireDate` will be set to one year after it was obtained. Otherwise if `CertInfo.Expire` == 0, then the `CertArchive.ExpireDate` will never expire (set to forever).
+
+> TODO#3: I think the user can also assign a desired value to `CertArchive.ExpireDate`? should this take president over the `CertInfo.Expire`?
+
+> TODO#4: Renewing the certificate can mean changing the `CertArchive.ExpireDate` or `CertArchive.CertifiedDate`?
+
 
 
 ```mermaid
 erDiagram
     Account {
         int             Id PK, FK
-        string          firstName
-        string          lastName
-        string          email UK
-        char(10)        phone UK
-        char(1)         grade
-        string          role
-        string(32)      username UK
-        varbinary(32)   password
-        bool            isOnline
+        string          FirstName
+        string          LastName
+        string          Email UK
+        char(10)        Phone UK
+        char(1)         Grade
+        string          Role
+        string(32)      Username UK
+        varbinary(32)   ShaDigest
+        bool            IsOnline
 
     }
     CertInfo {
-        string          certId PK, FK "eg: AZ-900"
-        string          name UK "eg: MS. Azure AI Fundamentals"
-        string          level
-        string          category
-        bool            expire "certificate valid for 1 year only?"
+        string          CertId PK, FK "eg: AZ-900"
+        string          Name UK "eg: Azure AI Fundamentals"
+        string          Level
+        string          Category
+        bool            Expire "Certificate valid for 1 year only?"
     }
     CertArchive {
         Account         Id PK, FK
-        CertInfo        certId PK, FK
-        date            certifiedDate PK
-        date            expireDate
+        CertInfo        CertId PK, FK
+        date            CertifiedDate PK
+        date            ExpireDate
     }
     
     Account  }o--|| CertArchive : Have

@@ -3,12 +3,13 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Conscea_Api.Models;
 
+
 public class Account
 {
     [Required, Key]
-    public int Id { get; set; }
+    public int Id { get; set; }  // todo: foreign key
 
-    [Required, StringLength(32)]
+    [Required, StringLength(32), Index(IsUnique = true)]
     public string Username { get; set; }
 
     /* Password stored as SHA-256 hash code. */
@@ -19,16 +20,18 @@ public class Account
     [Required]
     public bool IsOnline { get; set; }
 
-    // ----------------------------------------
-    // todo: add data annotations
+    [Required, EmailAddress, Index(IsUnique = true)]
+    public string Email { get; set; }
+
+    [StringLength(10), Index(IsUnique = true)]
+    public string? Phone { get; set; }
+
+    [StringLength(1)]
+    public string? Grade { get; set; }
 
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
-
-    [Required]
-    public string Email { get; set; }
-
-    public string? Phone { get; set; }
-    public string? Grade { get; set; }
     public string? Role { get; set; }
+
+    public ICollection<CertArchive> CertArchives { get; }
 }
