@@ -1,7 +1,7 @@
 namespace Conscea_Api.Models.DTOs;
 
 
-public class CertInfoDTO
+public class CertInfoEntryDTO
 {
     public string CertId { get; set; }
     public string Name { get; set; }

@@ -8,9 +8,9 @@ namespace Conscea_Api.Models;
 public class Account
 {
     [Required, Key]
-    public int Id { get; set; }  // todo: foreign key
+    public int Id { get; set; }
 
-    [Required, StringLength(32), Index(IsUnique = true)]
+    [Required, StringLength(32)]
     public string Username { get; set; }
 
     /* Password stored as SHA-256 hash code. */
@@ -21,10 +21,10 @@ public class Account
     [Required]
     public bool IsOnline { get; set; }
 
-    [Required, EmailAddress, Index(IsUnique = true)]
+    [Required, EmailAddress]
     public string Email { get; set; }
 
-    [StringLength(10), Index(IsUnique = true)]
+    [StringLength(10)]
     public string? Phone { get; set; }
 
     [StringLength(1)]

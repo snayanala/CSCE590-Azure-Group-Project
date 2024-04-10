@@ -23,5 +23,22 @@ public class ConsceaContext : DbContext
             .Property(ca => ca.ExpireDate)
             .HasComputedColumnSql(
                 "CASE WHEN [CertInfo].[Expire] = 1 THEN DATEADD(year, 1, [CertifiedDate]) ELSE CONVERT(datetime, '9999-12-31 23:59:59.997') END");
+
+        // Setting the Unique Keys
+        modelBuilder.Entity<Account>()
+        .HasIndex(a => a.Username)
+        .IsUnique();
+
+        modelBuilder.Entity<Account>()
+        .HasIndex(a => a.Email)
+        .IsUnique();
+
+        modelBuilder.Entity<Account>()
+        .HasIndex(a => a.Phone)
+        .IsUnique();
+
+        modelBuilder.Entity<CertInfo>()
+        .HasIndex(a => a.Name)
+        .IsUnique();
     }
 }
