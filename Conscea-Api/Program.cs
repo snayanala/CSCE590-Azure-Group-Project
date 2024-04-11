@@ -44,7 +44,7 @@ class Program {
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
-        builder.Services.AddScoped<IAccountService, AccountService>();
+        // builder.Services.AddScoped<IAccountService, AccountService>();
         
 
         builder.Services.AddScoped<ITrafficTestingService, TrafficTestingService>();

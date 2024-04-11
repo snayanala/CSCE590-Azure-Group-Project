@@ -6,13 +6,13 @@ namespace Conscea_Api.Models;
 
 public class CertArchive
 {
-    [Required, Key, ForeignKey("Account")]
+    [Required, ForeignKey("Account")]
     public int AccountId { get; set; }
 
-    [Required, Key, ForeignKey("CertInfo")]
+    [Required, ForeignKey("CertInfo")]
     public string CertInfoId { get; set; }
 
-    [Required, Key]
+    [Required]
     public DateTime CertifiedDate { get; set; }
 
     [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
