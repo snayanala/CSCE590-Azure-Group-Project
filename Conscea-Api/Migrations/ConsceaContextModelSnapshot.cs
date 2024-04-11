@@ -91,8 +91,7 @@ namespace ConsceaApi.Migrations
 
                     b.Property<DateTime?>("ExpireDate")
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime2")
-                        .HasComputedColumnSql("CASE WHEN [CertInfo].[Expire] = 1 THEN DATEADD(year, 1, [CertifiedDate]) ELSE CONVERT(datetime, '9999-12-31 23:59:59.997') END");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("AccountId", "CertInfoId", "CertifiedDate");
 

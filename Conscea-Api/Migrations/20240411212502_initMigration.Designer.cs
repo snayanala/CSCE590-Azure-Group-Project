@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ConsceaApi.Migrations
 {
     [DbContext(typeof(ConsceaContext))]
-    [Migration("20240411191208_update_schema_comment_AccountService")]
-    partial class updateschemacommentAccountService
+    [Migration("20240411212502_initMigration")]
+    partial class initMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -94,8 +94,7 @@ namespace ConsceaApi.Migrations
 
                     b.Property<DateTime?>("ExpireDate")
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("datetime2")
-                        .HasComputedColumnSql("CASE WHEN [CertInfo].[Expire] = 1 THEN DATEADD(year, 1, [CertifiedDate]) ELSE CONVERT(datetime, '9999-12-31 23:59:59.997') END");
+                        .HasColumnType("datetime2");
 
                     b.HasKey("AccountId", "CertInfoId", "CertifiedDate");
 
