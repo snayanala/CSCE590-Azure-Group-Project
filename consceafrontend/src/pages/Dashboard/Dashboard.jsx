@@ -1,4 +1,5 @@
 import './Dashboard.css'
+import { DataGrid } from '@mui/x-data-grid';
 
 // Example of a data array that
 // you might receive from an API
@@ -7,12 +8,54 @@ const data = [
     { employeeId: 4875, fName: "Venkata", lName: "Achanti", email:"venkach@email.com", mobile:"1233498431", role:"Vice President", grade:"C", userType:"User", username:"VenkataAc"},
 ]
 
+function formatTable() {
+    
+    const columns = [
+        { field: 'name', headerName: 'Employee Name', width: 200 },
+        { field: 'role', headerName: 'Role', width: 150 },
+        { field: 'grade', headerName: 'Grade' },
+        { field: 'certName', headerName: 'Certificate Name', width: 300 },
+        { field: 'certDate', headerName: 'Certification Date', width: 125 },
+        { field: 'expDate', headerName: 'Expiry Date', width: 125 },
+        { field: 'userType', headerName: 'User Type' },
+        { field: 'username', headerName: 'Username', width: 125 },
+        { field: 'email', headerName: 'Email', width: 200},
+        { field: 'mobile', headerName: 'Mobile #' },
+      ]
+
+    const addIDs = (data) => {
+        const rows = []
+        let count = 0
+        data.forEach(e => {
+            rows.push({
+                id: count,
+                name: e.fName + " " +e.lName,
+                email: e.email,
+                mobile: e.mobile,
+                role: e.role,
+                grade: e.grade,
+                userType: e.userType,
+                username: e.username
+            })
+            count++
+        })
+
+        return(rows)
+    }
+
+    return (
+        <DataGrid rows={addIDs(data)} columns={columns} checkboxSelection/>
+    )
+
+}
+  
+
 export default function Dashboard() {
     return (
         <body>
             <h1>Dashboard</h1>
-            
-            <table>
+            {formatTable()}
+            {/* <table>
                 <tr>
                     <th>Employee</th>
                     <th>Role</th>
@@ -31,7 +74,7 @@ export default function Dashboard() {
                         </tr>
                     )
                 })}
-            </table>
+            </table> */}
         </body>
     )
 }
