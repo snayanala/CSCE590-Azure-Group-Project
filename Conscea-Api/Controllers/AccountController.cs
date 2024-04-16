@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Conscea_Api.Models;
 using Conscea_Api.Models.DTOs;
 using Conscea_Api.Services;
+using Conscea_Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Conscea_Api.Controllers;
@@ -9,8 +10,8 @@ namespace Conscea_Api.Controllers;
 [ApiController]
 [Route("[controller]")]
 public class AccountController : ControllerBase {
-    private readonly IAccountService _accountService;
-    public AccountController(IAccountService accountService) {
+    private readonly AccountService _accountService;
+    public AccountController(AccountService accountService) {
         _accountService = accountService;
     }
 
@@ -36,8 +37,8 @@ public class AccountController : ControllerBase {
     }
 
     [HttpPost("Create")]
-    public async Task<IActionResult> Create([Required] string username, [Required] [FromBody] string hexHash) {
-        AccountActionResult outcome = await _accountService.Create(username, hexHash);
+    public async Task<IActionResult> Create([Required] string username, [Required] [FromBody] string hexHash,string email, string title, string phone, string grade, string firstName, string lastName, string role) {
+        AccountActionResult outcome = await _accountService.Create(username, hexHash, email, title, phone, grade, firstName, lastName, role);
         if (0 > outcome) {
             return outcome switch  {
                 AccountActionResult.INVALID_USERNAME_LEN => 
@@ -48,6 +49,10 @@ public class AccountController : ControllerBase {
                         + "letters, numbers, and underscores."),
                 AccountActionResult.USERNAME_ALREADY_EXISTS =>
                     BadRequest("Username already taken."),
+                AccountActionResult.EMAIL_ALREADY_TAKEN =>
+                    BadRequest("Email already taken."),
+                AccountActionResult.NUMBER_ALREADY_TAKEN =>
+                    BadRequest("Phone number already taken."),
                 AccountActionResult.INVALID_DIGEST =>
                     BadRequest("Malformed SHA256 digest in request body."),
                 _ => BadRequest("Undefined state."),
@@ -63,11 +68,10 @@ public class AccountController : ControllerBase {
         return outcome ? Ok("Successfully logged out user.") : NotFound("No online users found with matching account ID.");
     }
 
-    [HttpGet]
-    public async Task<IActionResult> GetAll() {
-        IEnumerable<AccountEntryDTO>? ret = await _accountService.GetAll();
-        return ret is not null ? Ok(ret) : NotFound("This should never happen.");
-
+    [HttpGet("GetAllAccounts")]
+    public async Task<SortedSet<Account>> GetAllUsers() {
+        var accounts = await _accountService.GetAllAsync();
+        return new SortedSet<Account>(accounts);    
     }
 
 

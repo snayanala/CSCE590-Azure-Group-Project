@@ -24,12 +24,35 @@ namespace ConsceaApi.Migrations
 
             modelBuilder.Entity("Conscea_Api.Models.Account", b =>
                 {
-                    b.Property<Guid>("Id")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FirstName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Grade")
+                        .HasMaxLength(1)
+                        .HasColumnType("nvarchar(1)");
 
                     b.Property<bool>("IsOnline")
                         .HasColumnType("bit");
+
+                    b.Property<string>("LastName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Role")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("ShaDigest")
                         .IsRequired()
@@ -42,7 +65,96 @@ namespace ConsceaApi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Phone")
+                        .IsUnique()
+                        .HasFilter("[Phone] IS NOT NULL");
+
+                    b.HasIndex("Username")
+                        .IsUnique();
+
                     b.ToTable("Account", (string)null);
+                });
+
+            modelBuilder.Entity("Conscea_Api.Models.CertArchive", b =>
+                {
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CertInfoId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CertifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ExpireDate")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AccountId", "CertInfoId", "CertifiedDate");
+
+                    b.HasIndex("CertInfoId");
+
+                    b.ToTable("CertArchive", (string)null);
+                });
+
+            modelBuilder.Entity("Conscea_Api.Models.CertInfo", b =>
+                {
+                    b.Property<string>("CertId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Expire")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("CertId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("CertInfo", (string)null);
+                });
+
+            modelBuilder.Entity("Conscea_Api.Models.CertArchive", b =>
+                {
+                    b.HasOne("Conscea_Api.Models.Account", "Account")
+                        .WithMany("CertArchives")
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Conscea_Api.Models.CertInfo", "CertInfo")
+                        .WithMany("CertArchives")
+                        .HasForeignKey("CertInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Account");
+
+                    b.Navigation("CertInfo");
+                });
+
+            modelBuilder.Entity("Conscea_Api.Models.Account", b =>
+                {
+                    b.Navigation("CertArchives");
+                });
+
+            modelBuilder.Entity("Conscea_Api.Models.CertInfo", b =>
+                {
+                    b.Navigation("CertArchives");
                 });
 #pragma warning restore 612, 618
         }
