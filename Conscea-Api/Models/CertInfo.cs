@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore;
 namespace Conscea_Api.Models;
 
 
-public class CertInfo
+public class CertInfo : IComparable<CertInfo>
 {
     [Required, Key]
-    public string CertId { get; set; }
+    public string Id { get; set; }
 
     [Required]
     public string Name { get; set; }
@@ -18,6 +18,15 @@ public class CertInfo
     public string Category { get; set; }
 
     public bool Expire { get; set; }
+    public CertInfo() { }
+    public int CompareTo(CertInfo? other)
+    {
+        if (other != null)
+            return this.Id.CompareTo(other.Id); // compares by price
+        
+        // if null or otherwise, return 
+        return 1;
+    }
 
-    public ICollection<CertArchive> CertArchives { get; }
+    // public ICollection<CertArchive> CertArchives { get; }
 }

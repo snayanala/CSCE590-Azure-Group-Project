@@ -40,8 +40,8 @@ TODO: Describe how to run the tests.
 **Notes:**
 - All attributes with no examples, have the same name in the excel files and thus will take the same values.
  
-- If attribute `CertInfo.Expire` is set to "True", the user should receive a notification when a certificate expires, that asks them to renew it (by updating the `CertArchive.ExpireDate`). Also if the `CertInfo.Level == Advanced`, then `CertInfo.Expire` should be set to True automatically.
-If `CertInfo.Expire` is False, then the certificate never expires.
+- If attribute `Certificate.Expire` is set to "True", the user should receive a notification when a certificate expires, that asks them to renew it (by updating the `CertArchive.ExpireDate`). Also if the `Certificate.Level == Advanced`, then `Certificate.Expire` should be set to True automatically.
+If `Certificate.Expire` is False, then the certificate never expires.
 
 
 

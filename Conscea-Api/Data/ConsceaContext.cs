@@ -5,7 +5,7 @@ namespace Conscea_Api.Data;
 
 public class ConsceaContext : DbContext
 {
-    public ConsceaContext(DbContextOptions<ConsceaContext> opts) : base(opts) { return; }
+    public ConsceaContext(DbContextOptions<ConsceaContext> options) : base(options) { return; }
 
     // using the convention of plural table names and singular class names
     public DbSet<Account> Accounts { get; set; }
@@ -20,23 +20,15 @@ public class ConsceaContext : DbContext
         modelBuilder.Entity<CertArchive>().ToTable("CertArchive");
 
         modelBuilder.Entity<CertArchive>()
-            .HasKey(ca => new { ca.AccountId, ca.CertInfoId, ca.CertifiedDate });
+            .HasKey(ca => new { ca.AccountId, ca.CertId, ca.CertifiedDate });
 
         // Setting the Unique Keys
-        modelBuilder.Entity<Account>()
-        .HasIndex(a => a.Username)
-        .IsUnique();
+        modelBuilder.Entity<Account>().HasIndex(a => a.Username).IsUnique();
+        modelBuilder.Entity<Account>().HasIndex(a => a.Email).IsUnique();
+        modelBuilder.Entity<Account>().HasIndex(a => a.Mobile).IsUnique();
+        modelBuilder.Entity<CertInfo>().HasIndex(a => a.Name).IsUnique();
 
-        modelBuilder.Entity<Account>()
-        .HasIndex(a => a.Email)
-        .IsUnique();
-
-        modelBuilder.Entity<Account>()
-        .HasIndex(a => a.Phone)
-        .IsUnique();
-
-        modelBuilder.Entity<CertInfo>()
-        .HasIndex(a => a.Name)
-        .IsUnique();
+        // primary key(s)
+        modelBuilder.Entity<Account>().HasKey(x => x.Id);
     }
 }
