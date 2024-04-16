@@ -15,14 +15,14 @@ public class AccountController : ControllerBase {
     }
 
     [HttpGet("Usernames/{id}")]
-    public async Task<IActionResult> GetUsername(Guid id) {
+    public async Task<IActionResult> GetUsername(int id) {
         string? username = await _accountService.GetUsername(id);
         return username is null ? NotFound() : Ok(username);
     }
 
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {
-        Tuple<AccountActionResult, Guid> outcome = await _accountService.Login(username, hexHash);
+        Tuple<AccountActionResult, int> outcome = await _accountService.Login(username, hexHash);
 
         if (0 > outcome.Item1) {
             return outcome.Item1 switch {

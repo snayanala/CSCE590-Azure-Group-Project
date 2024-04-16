@@ -7,9 +7,9 @@ namespace Conscea_Api.Services;
 public interface IAccountService {
 
 
-    public Task<string?> GetUsername(Guid accId);
+    public Task<string?> GetUsername(int accId);
     public Task<AccountActionResult> Create(string username, string digestHexString);
-    public Task<Tuple<AccountActionResult, Guid>> Login(string username, string digestHexString);
+    public Task<Tuple<AccountActionResult, int>> Login(string username, string digestHexString);
 
     public Task<bool> Logout(Guid accId);
 

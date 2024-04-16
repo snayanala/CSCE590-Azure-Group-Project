@@ -8,7 +8,7 @@ public class ConsceaContext : DbContext
     public ConsceaContext(DbContextOptions<ConsceaContext> opts) : base(opts) { return; }
 
     // using the convention of plural table names and singular class names
-    public DbSet<Account> Accounts { get; set; }
+    public DbSet<Account> Account { get; set; }
     public DbSet<CertInfo> CertInfos { get; set; }
     public DbSet<CertArchive> CertArchives { get; set; }
 

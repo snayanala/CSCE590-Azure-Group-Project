@@ -53,7 +53,7 @@ class Program {
         
         // Configure the HTTP request pipeline.
         
-        if (app.Environment.IsDevelopment())
+        if (true)
         {
             // (...*): and then choose correct policy based on what app.Environment.IsDevelopment() returns later
             app.UseCors(ConsceaAllowAnyOrigins);

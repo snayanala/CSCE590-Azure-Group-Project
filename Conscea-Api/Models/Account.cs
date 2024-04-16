@@ -1,12 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace Conscea_Api.Models;
 
-
+[PrimaryKey(nameof(Id))]
 public class Account
 {
-    [Required, Key]
+    
+    [Required]
     public int Id { get; set; }
 
     [Required, StringLength(32)]

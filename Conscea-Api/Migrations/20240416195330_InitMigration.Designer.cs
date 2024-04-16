@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ConsceaApi.Migrations
 {
     [DbContext(typeof(ConsceaContext))]
-    [Migration("20240411212502_initMigration")]
-    partial class initMigration
+    [Migration("20240416195330_InitMigration")]
+    partial class InitMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
