@@ -9,7 +9,7 @@ export default function NoPage() {
 
     useEffect(() => {
         setTimeout(() => {
-            navigate("/App/Home")
+            navigate("/App/")
         }, 2000)
     }, [])
 

@@ -51,7 +51,7 @@ export default function Home() {
 
     return (
         <>
-        <body>
+        <main>
             <h1>Your Certifications</h1>
 
             <table>
@@ -68,16 +68,16 @@ export default function Home() {
                             <td>{val.certifcationDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
-                            <td class="btns"><button onClick={ () => modHandler(val.certifcationDate, val.expiryDate, key)} class="certCRUD">Modify</button></td>
-                            <td class="btns"><button onClick={handleShowDelete} class="certCRUD">Delete</button></td>
+                            <td className="btns"><button onClick={ () => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
+                            <td className="btns"><button onClick={handleShowDelete} className="certCRUD">Delete</button></td>
                         </tr>
                     )
                 })}
             </table>
 
-            <button onClick={handleShowAdd} class="addnew">Add New</button>
+            <button onClick={handleShowAdd} className="addnew">Add New</button>
             
-        </body>
+        </main>
 
 
                 {/* MODAL FOR ADDING A NEW CERTIFICATE */}
@@ -87,16 +87,16 @@ export default function Home() {
             </Modal.Header>
             <Modal.Body>
             <form>
-                <div class="addnewcert">
-                    <div class="formSegment">
+                <div className="addnewcert">
+                    <div className="formSegment">
                         <label for="certificate"> Certificate </label>
                         <Select options={certOptions} isSearchable id="certificate"></Select>
                     </div>
-                    <div class="formSegment">
+                    <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
                         <input type="date" id="certDate"></input>
                     </div>
-                    <div class="formSegment">
+                    <div className="formSegment">
                         <label for="certExpiry"> Expiry Date </label>
                         <input type="date" id="certExpiry"></input>
                     </div>
@@ -120,16 +120,16 @@ export default function Home() {
             </Modal.Header>
             <Modal.Body>
             <form>
-                <div class="modifycert">
-                    <div class="formSegment">
+                <div className="modifycert">
+                    <div className="formSegment">
                         <label for="certificate"> Certificate </label>
                         <Select options={certOptions} defaultValue={certOptions[modDefaultOption]} isSearchable id="certificate"></Select>
                     </div>
-                    <div class="formSegment">
+                    <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
                         <input type="date" id="certDate" value={modDate} onChange={e => setModDate(e.target.value)}></input>
                     </div>
-                    <div class="formSegment">
+                    <div className="formSegment">
                         <label for="certExpiry"> Expiry Date </label>
                         <input type="date" id="certExpiry" value={modExpiry} onChange={e => setModExpiry(e.target.value)}></input>
                     </div>
@@ -153,8 +153,8 @@ export default function Home() {
             </Modal.Header>
             <Modal.Body>
             <form>
-                <div class="deletecert">
-                    <div class="formSegment">
+                <div className="deletecert">
+                    <div className="formSegment">
                         <label for="certificate"> Are you sure you want to <span>delete</span> this certificate? </label>
                     </div>
                 </div>

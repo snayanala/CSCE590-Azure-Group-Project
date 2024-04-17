@@ -1,5 +1,4 @@
 import './Profile.css'
-import { Link } from 'react-router-dom';
 
 const data = { fName: "Ronak", lName: "Sanghavi", role:"Solutions Architect", email: "RonakSa@email.com", mobile:"8033221234", username:"RonakSa"};
 
