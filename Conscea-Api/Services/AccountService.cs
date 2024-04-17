@@ -16,7 +16,7 @@ public class AccountService : IAccountService
     private readonly ConsceaContext _ctx;
 
     public AccountService(ConsceaContext ctx) { _ctx = ctx; }
-    public async Task<AccountActionResult> Create(string username, string digestHexString, string email, string title, string phone, string grade, string firstName, string lastName, string role)
+    public async Task<AccountActionResult> Create(string username, string digestHexString, string email, string title, string phone, string grade, string firstName, string lastName, string role, int id)
     {
         // username validation
         if (username.Length==0 || username.Length > 32)
@@ -46,7 +46,7 @@ public class AccountService : IAccountService
 
     
         Account acc = new Account {
-            Id = Guid.NewGuid(),
+            Id = id,
             Username = username,
             ShaDigest = messageDigest,
             IsOnline = false,
@@ -65,7 +65,7 @@ public class AccountService : IAccountService
         return AccountActionResult.OKAY;
     }
 
-    public async Task<string?> GetUsername(Guid accId)
+    public async Task<string?> GetUsername(int accId)
     {
         Account? acc = await _ctx.Accounts.FindAsync(accId);
         if (acc is null)
@@ -79,16 +79,16 @@ public class AccountService : IAccountService
     //         new AccountEntryDTO {Id = user.Id, username = user.Username}));
     //     return ret;
     // }
-    public Task<IEnumerable<Account>> GetAllAsync()
+    public async Task<IEnumerable<Account>?> GetAllAsync()
     {
         try {
-            return Task.FromResult(_ctx.Accounts.AsEnumerable());
-        } catch { throw; }
+            return await Task.FromResult(_ctx.Accounts.AsEnumerable());
+        } catch { return null; }
             
     }
 
 
-    public Task DeleteUser(Guid id)
+    public Task DeleteUser(int id)
     {
         try {
             var user = _ctx.Accounts.Find(id);
@@ -100,22 +100,22 @@ public class AccountService : IAccountService
         return Task.CompletedTask;
     }
 
-    public async Task<Tuple<AccountActionResult, Guid>> Login(string username, string digestHexString)
+    public async Task<Tuple<AccountActionResult, int>> Login(string username, string digestHexString)
     {
         Account? acc = await _ctx.Accounts.Where(s=>s.Username==username).Select(s=>s).FirstOrDefaultAsync();
         if (acc is null)
-            return new Tuple<AccountActionResult, Guid>(AccountActionResult.USERNAME_DNE, Guid.Empty);
+            return new Tuple<AccountActionResult, int>(AccountActionResult.USERNAME_DNE, -1);
 
         byte[]? digestBytes = SHA256DigestBytesFromHex(digestHexString);
         if (digestBytes is null)
-            return new Tuple<AccountActionResult, Guid>(AccountActionResult.INVALID_DIGEST, Guid.Empty);
+            return new Tuple<AccountActionResult, int>(AccountActionResult.INVALID_DIGEST, -1);
 
         if (!PassMatch(acc.ShaDigest, digestBytes))
-            return new Tuple<AccountActionResult, Guid>(AccountActionResult.WRONG_PASSWORD, Guid.Empty);
+            return new Tuple<AccountActionResult, int>(AccountActionResult.WRONG_PASSWORD, -1);
 
         acc.IsOnline = true;
         await _ctx.SaveChangesAsync();
-        return new Tuple<AccountActionResult, Guid>(AccountActionResult.OKAY, acc.Id);
+        return new Tuple<AccountActionResult, int>(AccountActionResult.OKAY, acc.Id);
     }
 
     public async Task<bool> Logout(Guid accId)
@@ -203,4 +203,15 @@ public class AccountService : IAccountService
         return ret;
     }
 
+    public async Task<bool> Logout(int accId)
+    {
+        Account? acc = await _ctx.Accounts.FindAsync(accId);
+        if (acc is null)
+            return false;
+        if (!acc.IsOnline)
+            return false;
+        
+        acc.IsOnline = false;
+        return true;
+    }
 }

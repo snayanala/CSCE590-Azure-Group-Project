@@ -1,5 +1,6 @@
 using Conscea_Api.Data;
 using Conscea_Api.Services;
+using Conscea_Api.Services.Interfaces;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
@@ -36,6 +37,7 @@ class Program {
             opts => opts.UseSqlServer(builder.Configuration.GetConnectionString("ConsceaDB"))));
 
         // Add services to the container.
+        builder.Services.AddScoped<IAccountService, AccountService>();
         
         builder.Services.AddControllers();
 
@@ -44,16 +46,15 @@ class Program {
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
-        // builder.Services.AddScoped<IAccountService, AccountService>();
+        
         
 
-        builder.Services.AddScoped<ITrafficTestingService, TrafficTestingService>();
         
         var app = builder.Build();
         
         // Configure the HTTP request pipeline.
         
-        if (app.Environment.IsDevelopment())
+        if (true)//(app.Environment.IsDevelopment())
         {
             // (...*): and then choose correct policy based on what app.Environment.IsDevelopment() returns later
             app.UseCors(ConsceaAllowAnyOrigins);

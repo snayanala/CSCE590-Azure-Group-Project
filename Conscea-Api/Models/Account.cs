@@ -8,7 +8,7 @@ namespace Conscea_Api.Models;
 public class Account : IComparable<Account>
 {
     [Required, Key]
-    public Guid Id { get; set; }
+    public int Id { get; set; }
 
     [Required, StringLength(32)]
     public string Username { get; set; }
@@ -24,12 +24,12 @@ public class Account : IComparable<Account>
     [Required, EmailAddress]
     public string Email { get; set; }
     public string Title { get; set; }
-    public List<string> Notes { get; set; }
 
     // public bool IsAdmin { get; set; }
     [StringLength(10)]
     public string? Mobile { get; set; }
 
+    // REALLY?!?
     [StringLength(1)]
     public string? Grade { get; set; }
     public string? FirstName { get; set; }
@@ -38,8 +38,8 @@ public class Account : IComparable<Account>
 
     // public ICollection<CertArchive> CertArchives { get; }
 
-    public Account(string username, byte[] shaDigest, bool isOnline, string email, string title, string phone, string grade, string firstName, string lastName, string role) {
-        this.Id = Guid.NewGuid();
+    public Account(string username, byte[] shaDigest, bool isOnline, string email, string title, string phone, string grade, string firstName, string lastName, string role, int id) {
+        this.Id = id;
         this.Username = username;
         this.ShaDigest = shaDigest;
         this.IsOnline = isOnline;
@@ -62,19 +62,16 @@ public class Account : IComparable<Account>
 
 
     }
-    public Account(string username, byte[] shaDigest) {
-        this.Id = Guid.NewGuid();
-        this.Username = username;
-        this.ShaDigest = shaDigest;
-    }
+
     public Account() {}
 
-    // comparison method to allow Item to be included in SortedSet
+    // Comparison method to allow Item to be included in SortedSet
+    // return Id - other.Id :=> == 0: Same ID, < 0: "This < Other", > 0: "This > Other"
     public int CompareTo(Account? other)
     {
         // checks if other item is null or not
         if (other != null)
-            return this.Id.CompareTo(other.Id); // compares by id
+            return Id - other.Id;
         
         // if null or otherwise, return 
         return 1;

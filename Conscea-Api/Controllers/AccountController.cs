@@ -10,20 +10,20 @@ namespace Conscea_Api.Controllers;
 [ApiController]
 [Route("[controller]")]
 public class AccountController : ControllerBase {
-    private readonly AccountService _accountService;
-    public AccountController(AccountService accountService) {
+    private readonly IAccountService _accountService;
+    public AccountController(IAccountService accountService) {
         _accountService = accountService;
     }
 
     [HttpGet("Usernames/{id}")]
-    public async Task<IActionResult> GetUsername(Guid id) {
+    public async Task<IActionResult> GetUsername(int id) {
         string? username = await _accountService.GetUsername(id);
         return username is null ? NotFound() : Ok(username);
     }
 
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {
-        Tuple<AccountActionResult, Guid> outcome = await _accountService.Login(username, hexHash);
+        Tuple<AccountActionResult, int> outcome = await _accountService.Login(username, hexHash);
 
         if (0 > outcome.Item1) {
             return outcome.Item1 switch {
@@ -37,13 +37,13 @@ public class AccountController : ControllerBase {
     }
 
     [HttpPost("Create")]
-    public async Task<IActionResult> Create([Required] string username, [Required] [FromBody] string hexHash,string email, string title, string phone, string grade, string firstName, string lastName, string role) {
-        AccountActionResult outcome = await _accountService.Create(username, hexHash, email, title, phone, grade, firstName, lastName, role);
+    public async Task<IActionResult> Create([Required, FromBody] AccountCreationDTO bodyData) {
+        AccountActionResult outcome = await _accountService.Create(bodyData.Username, bodyData.Hash, bodyData.Email, bodyData.Title, bodyData.Phone, bodyData.Grade, bodyData.FirstName, bodyData.LastName, bodyData.Role, bodyData.Id);
         if (0 > outcome) {
             return outcome switch  {
                 AccountActionResult.INVALID_USERNAME_LEN => 
                     BadRequest("Invalid username. Username " + 
-                        (username.Length==0 ? "too short." : "too long.")),
+                        (bodyData.Username.Length==0 ? "too short." : "too long.")),
                 AccountActionResult.INVALID_USERNAME => 
                     BadRequest("Invalid username. Username can only contain "
                         + "letters, numbers, and underscores."),
@@ -63,15 +63,15 @@ public class AccountController : ControllerBase {
         return Ok();
     }
     [HttpPost("Logout")]
-    public async Task<IActionResult> Logout([Required] Guid accountId) {
+    public async Task<IActionResult> Logout([Required] int accountId) {
         bool outcome = await _accountService.Logout(accountId);
         return outcome ? Ok("Successfully logged out user.") : NotFound("No online users found with matching account ID.");
     }
 
     [HttpGet("GetAllAccounts")]
-    public async Task<SortedSet<Account>> GetAllUsers() {
+    public async Task<IActionResult> GetAllUsers() {
         var accounts = await _accountService.GetAllAsync();
-        return new SortedSet<Account>(accounts);    
+        return accounts is null ? NotFound("Didnt work") : Ok(accounts);
     }
 
 

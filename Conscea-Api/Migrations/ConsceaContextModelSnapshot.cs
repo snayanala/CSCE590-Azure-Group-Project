@@ -47,7 +47,7 @@ namespace ConsceaApi.Migrations
                     b.Property<string>("LastName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Phone")
+                    b.Property<string>("Mobile")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
@@ -57,6 +57,10 @@ namespace ConsceaApi.Migrations
                     b.Property<byte[]>("ShaDigest")
                         .IsRequired()
                         .HasColumnType("varbinary(32)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Username")
                         .IsRequired()
@@ -68,9 +72,9 @@ namespace ConsceaApi.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.HasIndex("Phone")
+                    b.HasIndex("Mobile")
                         .IsUnique()
-                        .HasFilter("[Phone] IS NOT NULL");
+                        .HasFilter("[Mobile] IS NOT NULL");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -80,29 +84,30 @@ namespace ConsceaApi.Migrations
 
             modelBuilder.Entity("Conscea_Api.Models.CertArchive", b =>
                 {
-                    b.Property<int>("AccountId")
-                        .HasColumnType("int");
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("CertInfoId")
+                    b.Property<string>("CertId")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<DateTime>("CertifiedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime?>("ExpireDate")
+                    b.Property<DateTime?>("ExpiryDate")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("datetime2");
 
-                    b.HasKey("AccountId", "CertInfoId", "CertifiedDate");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasIndex("CertInfoId");
+                    b.HasKey("AccountId", "CertId", "CertifiedDate");
 
                     b.ToTable("CertArchive", (string)null);
                 });
 
             modelBuilder.Entity("Conscea_Api.Models.CertInfo", b =>
                 {
-                    b.Property<string>("CertId")
+                    b.Property<string>("Id")
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Category")
@@ -120,41 +125,12 @@ namespace ConsceaApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.HasKey("CertId");
+                    b.HasKey("Id");
 
                     b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("CertInfo", (string)null);
-                });
-
-            modelBuilder.Entity("Conscea_Api.Models.CertArchive", b =>
-                {
-                    b.HasOne("Conscea_Api.Models.Account", "Account")
-                        .WithMany("CertArchives")
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Conscea_Api.Models.CertInfo", "CertInfo")
-                        .WithMany("CertArchives")
-                        .HasForeignKey("CertInfoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Account");
-
-                    b.Navigation("CertInfo");
-                });
-
-            modelBuilder.Entity("Conscea_Api.Models.Account", b =>
-                {
-                    b.Navigation("CertArchives");
-                });
-
-            modelBuilder.Entity("Conscea_Api.Models.CertInfo", b =>
-                {
-                    b.Navigation("CertArchives");
                 });
 #pragma warning restore 612, 618
         }

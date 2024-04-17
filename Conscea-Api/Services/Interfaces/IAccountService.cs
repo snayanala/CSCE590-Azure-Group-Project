@@ -7,7 +7,7 @@ namespace Conscea_Api.Services.Interfaces;
 public interface IAccountService {
 
 
-    public Task<string?> GetUsername(Guid accId);
+    public Task<string?> GetUsername(int accId);
     public Task<AccountActionResult> Create(
         string username, 
         string digestHexString, 
@@ -17,12 +17,13 @@ public interface IAccountService {
         string grade, 
         string firstName, 
         string lastName, 
-        string role); // creates user
+        string role,
+        int id); // creates user
     // public Task<AccountActionResult> Create(string username, string digestHexString); // creates user
-    public Task<Tuple<AccountActionResult, Guid>> Login(string username, string digestHexString);
-    public Task<bool> Logout(Guid accId);
-    public Task<IEnumerable<Account>> GetAllAsync(); // see all users in db
-    public Task DeleteUser(Guid id); // Delete user
+    public Task<Tuple<AccountActionResult, int>> Login(string username, string digestHexString);
+    public Task<bool> Logout(int accId);
+    public Task<IEnumerable<Account>?> GetAllAsync(); // see all users in db
+    public Task DeleteUser(int id); // Delete user
 }
 
 public enum AccountActionResult {
