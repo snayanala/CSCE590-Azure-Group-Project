@@ -46,7 +46,9 @@ class Program {
 
         // builder.Services.AddScoped<IAccountService, AccountService>();
     
-        
+    
+        builder.Services.AddScoped<ITrafficTestingService, TrafficTestingService>();
+      
         var app = builder.Build();
         
         // Configure the HTTP request pipeline.
