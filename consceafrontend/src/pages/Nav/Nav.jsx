@@ -11,16 +11,16 @@ function Nav() {
             <div className="bottombar">
             <ul>
                     <li>
-                        <Link className="a" to="/">Home</Link>
+                        <Link className="a" to="/App">Home</Link>
                     </li>
                     <li>
-                        <Link className="a" to="/Dashboard">Dashboard</Link>
+                        <Link className="a" to="/App/Dashboard">Dashboard</Link>
                     </li>
                     <li>
-                        <Link className="a" to="/Certificates">Certificates</Link>
+                        <Link className="a" to="/App/Certificates">Certificates</Link>
                     </li>
                     <li>
-                        <Link className="a" to="/Profile">Profile</Link>
+                        <Link className="a" to="/App/Profile">Profile</Link>
                     </li>
                 </ul>
             </div>

@@ -1,4 +1,5 @@
 import './Profile.css'
+import { Link } from 'react-router-dom';
 
 const data = { fName: "Ronak", lName: "Sanghavi", role:"Solutions Architect", email: "RonakSa@email.com", mobile:"8033221234", username:"RonakSa"};
 
@@ -16,7 +17,7 @@ export default function Profile() {
                 </table>
 
                 <button class="profilebtn">Upload Photo</button>
-                <button class="profilebtn">Change Password</button>
+                <button class="profilebtn">Logout</button>
         </body>
     )
 }
