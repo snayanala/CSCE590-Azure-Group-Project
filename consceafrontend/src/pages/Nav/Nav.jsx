@@ -4,23 +4,23 @@ import { Outlet, Link } from "react-router-dom";
 function Nav() {
     return (
         <>
-            <div class="topbar">
-                <h1 class="logo">Conscea</h1>
+            <div className="topbar">
+                <h1 className="logo">Reazured</h1>
             </div>
             
-            <div class="bottombar">
+            <div className="bottombar">
             <ul>
                     <li>
-                        <Link class="a" to="/">Home</Link>
+                        <Link className="a" to="/">Home</Link>
                     </li>
                     <li>
-                        <Link class="a" to="/Dashboard">Dashboard</Link>
+                        <Link className="a" to="/Dashboard">Dashboard</Link>
                     </li>
                     <li>
-                        <Link class="a" to="/Certificates">Certificates</Link>
+                        <Link className="a" to="/Certificates">Certificates</Link>
                     </li>
                     <li>
-                        <Link class="a" to="/Profile">Profile</Link>
+                        <Link className="a" to="/Profile">Profile</Link>
                     </li>
                 </ul>
             </div>
