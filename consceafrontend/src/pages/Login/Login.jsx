@@ -23,7 +23,7 @@ export default function Login() {
     console.log("password: " + password)
     formData.append("username", username)
     formData.append("password", password)
-    return navigate("/")
+    return navigate("/App")
   
     axios
       .post('http://localhost:5000/Account/Login?username='.concat(username), password)
@@ -36,7 +36,7 @@ export default function Login() {
 
           console.log(UserConstants.getLocalStorage("userId", ""))
 
-          return navigate("/")
+          return navigate("/App")
 
         } else {
           alert(

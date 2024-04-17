@@ -19,9 +19,9 @@ export default function App() {
     <BrowserRouter>
       <Routes>
 
-        <Route path="/Login" element={<Login />}/>
+        <Route path="/" element={<Login />}/>
 
-        <Route path="/" element={<Nav />}>
+        <Route path="/App" element={<Nav />}>
 
           <Route index element={<Home />}/>
           <Route path="Dashboard" element={<Dashboard />}/>
