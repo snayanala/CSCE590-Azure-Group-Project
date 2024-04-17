@@ -1,5 +1,8 @@
 import './Dashboard.css'
-import { DataGrid } from '@mui/x-data-grid';
+import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { DataGrid, GridToolbarContainer, GridCsvExportMenuItem } from '@mui/x-data-grid';
+import Select from 'react-select'
 
 // Example of a data array that
 // you might receive from an API
@@ -7,6 +10,72 @@ const data = [
     { employeeId: 1323, fName: "Ronak", lName: "Sanghavi", email:"ronsang@email.com", mobile:"8031234567", role:"Solutions Architect", grade:"F", userType:"Admin", username:"RonakSa"},
     { employeeId: 4875, fName: "Venkata", lName: "Achanti", email:"venkach@email.com", mobile:"1233498431", role:"Vice President", grade:"C", userType:"User", username:"VenkataAc"},
 ]
+
+const certs = [
+    { id: "*", desc: "All"},
+    { id: "23454", desc: "AZ-900: A Guide to becoming a professional" },
+    { id: "24532", desc: "AZ-1400" },
+    { id: "26421", desc: "AZ-2400" },
+]
+
+const certOptions = certs.map((certInfo) => {
+    return {
+        value: certInfo.id,
+        label: certInfo.desc,
+    }
+})
+
+function ShowTools() {
+
+    const [searchParams, setSearchParams] = useSearchParams({ n: 2024})
+    const year = searchParams.get("n")
+
+    const [selectedOption, setSelectedOption] = useState(certOptions[0]);
+    const [adoptionRate, setAdoptionRate] = useState(100);
+
+    function updateOption(e) {
+        console.log(e)
+        setSelectedOption(e.target)
+        calculateAdoption()
+    }
+
+    return (
+        <div className='tools'>
+            <em className='toolLabel'>Year:</em>
+            <input
+            type="number"
+            className='year'
+            value={year}
+            onChange={e => setSearchParams({ n: e.target.value})}
+            />
+
+            <em className='toolLabel'>Certificate:</em>
+            <Select
+            className="certSelect"
+            options={certOptions}
+            value={selectedOption}
+            onChange={e => updateOption(e)}
+            ></Select>
+
+            <em className='toolLabel'>Adoption Rate: {adoptionRate}%</em>
+        </div>
+    )
+}
+
+function calculateAdoption(data) {
+    //TODO SET ADOPTION RATE AT:
+    // PAGE LOAD
+    // CHANGE YEAR (setSearchParams)
+    // CHANGE CERT (updateOption)
+}
+
+function CustomToolbar() {
+    return (
+        <GridToolbarContainer>
+            <GridCsvExportMenuItem />
+        </GridToolbarContainer>
+    )
+}
 
 function formatTable() {
     
@@ -44,7 +113,13 @@ function formatTable() {
     }
 
     return (
-        <DataGrid rows={addIDs(data)} columns={columns} checkboxSelection/>
+        <DataGrid
+        
+        rows={addIDs(data)}
+        columns={columns}
+        checkboxSelection
+        slots={{toolbar: CustomToolbar}}
+        />
     )
 
 }
@@ -52,30 +127,11 @@ function formatTable() {
 
 export default function Dashboard() {
     return (
-        <body>
+        <main>
             <h1>Dashboard</h1>
+            {ShowTools()}
             {formatTable()}
-            {/* <table>
-                <tr>
-                    <th>Employee</th>
-                    <th>Role</th>
-                    <th>Grade</th>
-                    <th>Level</th>
-                    <th>Email</th>
-                </tr>
-                {data.map((val, key) => {
-                    return (
-                        <tr key={key}>
-                            <td>{val.fName} {val.lName}</td>
-                            <td>{val.role}</td>
-                            <td>{val.grade}</td>
-                            <td>{val.userType}</td>
-                            <td>{val.email}</td>
-                        </tr>
-                    )
-                })}
-            </table> */}
-        </body>
+        </main>
     )
 
 }
