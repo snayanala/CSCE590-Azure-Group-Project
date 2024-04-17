@@ -45,9 +45,7 @@ class Program {
         builder.Services.AddSwaggerGen();
 
         // builder.Services.AddScoped<IAccountService, AccountService>();
-        
-
-        builder.Services.AddScoped<ITrafficTestingService, TrafficTestingService>();
+    
         
         var app = builder.Build();
         
