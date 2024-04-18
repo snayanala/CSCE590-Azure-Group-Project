@@ -19,8 +19,8 @@ public class ConsceaContext : DbContext
         modelBuilder.Entity<CertInfo>().ToTable("CertInfo");
         modelBuilder.Entity<CertArchive>().ToTable("CertArchive");
 
-        modelBuilder.Entity<CertArchive>()
-            .HasKey(ca => new { ca.AccountId, ca.CertId, ca.CertifiedDate });
+        /*modelBuilder.Entity<CertArchive>()
+            .HasKey(ca => new { ca.AccountId, ca.CertId, ca.CertifiedDate });*/
 
         // Setting the Unique Keys
         modelBuilder.Entity<Account>().HasIndex(a => a.Username).IsUnique();

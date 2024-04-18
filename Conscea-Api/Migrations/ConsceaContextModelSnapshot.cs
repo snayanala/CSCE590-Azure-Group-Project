@@ -84,11 +84,16 @@ namespace ConsceaApi.Migrations
 
             modelBuilder.Entity("Conscea_Api.Models.CertArchive", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("CertId")
-                        .HasColumnType("nvarchar(450)");
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CertifiedDate")
                         .HasColumnType("datetime2");
@@ -97,10 +102,7 @@ namespace ConsceaApi.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.HasKey("AccountId", "CertId", "CertifiedDate");
+                    b.HasKey("Id");
 
                     b.ToTable("CertArchive", (string)null);
                 });
