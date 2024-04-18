@@ -79,11 +79,16 @@ export default class Dashboard extends Component {
     addIDs() {
         const finalRows = []
         let count = 0
+        let status = ""
         if (this.state.selectedOption === this.state.certOptions[0]) {
             this.state.data.forEach(e => {
                 // changes certification date string to Date object for manipulation
                 var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
-    
+                if (cDate.getFullYear() == this.state.year) {
+                    status = "Certified"
+                } else {
+                    status = "Did not certify"
+                }
                 // prep data for datagrid
                 finalRows.push({
                     id: count,
@@ -96,6 +101,7 @@ export default class Dashboard extends Component {
                     category: e.category,
                     username: e.username,
                     certName: e.certification,
+                    status: status,
                     // Gets neatly formatted string version of certification date object
                     certDate: cDate.toLocaleDateString("en-US"),
                     // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
@@ -109,10 +115,11 @@ export default class Dashboard extends Component {
                 if (e.certification === this.state.selectedOption.label) {
                     // changes certification date string to Date object for manipulation
                 var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
-
-                // TODO:
-                // 2B. ELSE, FIRST FILTER BY CERT (only one listing per person)
-                // 3. CHECK CERT STATUS (if cDate year == this.state.year)
+                if (cDate.getFullYear() == this.state.year) {
+                    status = "Certified"
+                } else {
+                    status = "Did not certify"
+                }
 
                 // prep data for datagrid
                 finalRows.push({
@@ -129,7 +136,8 @@ export default class Dashboard extends Component {
                     // Gets neatly formatted string version of certification date object
                     certDate: cDate.toLocaleDateString("en-US"),
                     // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
-                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
+                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US"),
+                    status: status,
                 })
                 
                 count++
@@ -155,6 +163,7 @@ export default class Dashboard extends Component {
             { field: 'certName', headerName: 'Certificate Name', width: 350, headerClassName: 'super-app-theme--header' },
             { field: 'level', headerName: 'Level', headerClassName: 'super-app-theme--header'},
             { field: 'category', headerName: 'Category', headerClassName: 'super-app-theme--header'},
+            { field: 'status', headerName: 'Status', width: 125, headerClassName: 'super-app-theme--header' },
             { field: 'certDate', headerName: 'Certification Date', width: 150, headerClassName: 'super-app-theme--header' },
             { field: 'expDate', headerName: 'Expiry Date', width: 125, headerClassName: 'super-app-theme--header' },
             { field: 'username', headerName: 'Username', width: 125, headerClassName: 'super-app-theme--header' },
