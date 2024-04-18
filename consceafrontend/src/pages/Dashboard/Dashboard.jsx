@@ -20,7 +20,7 @@ export default class Dashboard extends Component {
                 value: certInfo.id,
                 label: certInfo.desc,
             }
-        }), selectedOption:0 }
+        })}
     }
 
     componentDidMount() {
@@ -33,13 +33,11 @@ export default class Dashboard extends Component {
         //Called when user modifies year entered into search bar
         const handleSearchChange = (e) => {
             this.setState({ year: e.target.value })
-            console.log(this.state.year)
         }
 
         // Called when user modifies certificate selected in dropdown
         const handleOptionChange = (e) => {
             this.setState({ selectedOption: e })
-            console.log(this.state.selectedOption)
         }
 
         return (
@@ -75,53 +73,77 @@ export default class Dashboard extends Component {
             }
             denominator++
         })
-        return(numerator/denominator)
+        return(((numerator/denominator)*100).toFixed(0))
     }
 
     addIDs() {
-        // const tempRows = []
         const finalRows = []
         let count = 0
-        
-        this.state.data.forEach(e => {
-            // changes certification date string to Date object for manipulation
-            var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
-
-            // TODO:
-            // 1. CHECK FOR SELECTEDOPTION
-            // 2A. IF ALL, DO NOT FILTER BY CERT (all certs AND non certs)
-            // 2B. ELSE, FIRST FILTER BY CERT (only one listing per person)
-            // 3. CHECK CERT STATUS (if cDate year == this.state.year)
-
-            // prep data for datagrid
-            finalRows.push({
-                id: count,
-                name: e.fName + " " +e.lName,
-                email: e.email,
-                mobile: e.mobile,
-                role: e.role,
-                grade: e.grade,
-                level: e.level,
-                category: e.category,
-                username: e.username,
-                certName: e.certification,
-                // Gets neatly formatted string version of certification date object
-                certDate: cDate.toLocaleDateString("en-US"),
-                // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
-                expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
+        if (this.state.selectedOption == this.state.certOptions[0]) {
+            this.state.data.forEach(e => {
+                // changes certification date string to Date object for manipulation
+                var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
+    
+                // prep data for datagrid
+                finalRows.push({
+                    id: count,
+                    name: e.fName + " " +e.lName,
+                    email: e.email,
+                    mobile: e.mobile,
+                    role: e.role,
+                    grade: e.grade,
+                    level: e.level,
+                    category: e.category,
+                    username: e.username,
+                    certName: e.certification,
+                    // Gets neatly formatted string version of certification date object
+                    certDate: cDate.toLocaleDateString("en-US"),
+                    // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
+                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
+                })
+                
+                count++
             })
-            
-            count++
+        } else {
+            this.state.data.forEach(e => {
+                if (e.certification == this.state.selectedOption.label) {
+                    // changes certification date string to Date object for manipulation
+                var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
+
+                // TODO:
+                // 2B. ELSE, FIRST FILTER BY CERT (only one listing per person)
+                // 3. CHECK CERT STATUS (if cDate year == this.state.year)
+
+                // prep data for datagrid
+                finalRows.push({
+                    id: count,
+                    name: e.fName + " " +e.lName,
+                    email: e.email,
+                    mobile: e.mobile,
+                    role: e.role,
+                    grade: e.grade,
+                    level: e.level,
+                    category: e.category,
+                    username: e.username,
+                    certName: e.certification,
+                    // Gets neatly formatted string version of certification date object
+                    certDate: cDate.toLocaleDateString("en-US"),
+                    // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
+                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
+                })
+                
+                count++
+            }
         })
+        }
+        
 
-        // Recalculated adoption rate
-        const newAR = this.calculateAdoption(finalRows)
-        console.log(newAR)
-
-        // TODO: Find a way to update AR ^
-        // this.setState({ adoptionRate: newAR*100 })
-
-        return finalRows
+        // Recalculates adoption rate (except for on page load, that threw errors)
+        if (finalRows.length > 0) {
+            return [finalRows, this.calculateAdoption(finalRows)] 
+        } else {
+            return [finalRows, 0]
+        }
     }
 
     formatTable() {
@@ -148,9 +170,15 @@ export default class Dashboard extends Component {
             )
         }
 
+        // Returns refreshed rows, then new adoption rate for those rows
+        const [newRows, adRate] = this.addIDs()
+        if (this.state.adoptionRate !== adRate) {
+            this.setState({ adoptionRate: adRate })
+        }        
+
         return (
             <DataGrid
-            rows={this.addIDs()}
+            rows={newRows}
             columns={columns}
             checkboxSelection
             slots={{toolbar: customToolbar}}
@@ -188,12 +216,7 @@ export default class Dashboard extends Component {
             }
         })
 
-        await this.setState({ data: rawData, allEmps: eachEmp })
-        // await this.setState({ certOptions: 
-            
-        // })
-
-        await this.setState({ selectedOption: this.state.certOptions[0]})
+        await this.setState({ data: rawData, allEmps: eachEmp, selectedOption: this.state.certOptions[0] })
 
         console.log(this.state)
     }
