@@ -79,7 +79,7 @@ export default class Dashboard extends Component {
     addIDs() {
         const finalRows = []
         let count = 0
-        if (this.state.selectedOption == this.state.certOptions[0]) {
+        if (this.state.selectedOption === this.state.certOptions[0]) {
             this.state.data.forEach(e => {
                 // changes certification date string to Date object for manipulation
                 var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
@@ -106,7 +106,7 @@ export default class Dashboard extends Component {
             })
         } else {
             this.state.data.forEach(e => {
-                if (e.certification == this.state.selectedOption.label) {
+                if (e.certification === this.state.selectedOption.label) {
                     // changes certification date string to Date object for manipulation
                 var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
 
@@ -149,17 +149,17 @@ export default class Dashboard extends Component {
     formatTable() {
         
         const columns = [
-            { field: 'name', headerName: 'Employee Name', width: 200 },
-            { field: 'role', headerName: 'Role', width: 150 },
-            { field: 'grade', headerName: 'Grade' },
-            { field: 'certName', headerName: 'Certificate Name', width: 350 },
-            { field: 'level', headerName: 'Level'},
-            { field: 'category', headerName: 'Category'},
-            { field: 'certDate', headerName: 'Certification Date', width: 125 },
-            { field: 'expDate', headerName: 'Expiry Date', width: 125 },
-            { field: 'username', headerName: 'Username', width: 125 },
-            { field: 'email', headerName: 'Email', width: 200},
-            { field: 'mobile', headerName: 'Mobile #' },
+            { field: 'name', headerName: 'Employee Name', width: 200, headerClassName: 'super-app-theme--header' },
+            { field: 'role', headerName: 'Role', width: 175, headerClassName: 'super-app-theme--header' },
+            { field: 'grade', headerName: 'Grade', headerClassName: 'super-app-theme--header' },
+            { field: 'certName', headerName: 'Certificate Name', width: 350, headerClassName: 'super-app-theme--header' },
+            { field: 'level', headerName: 'Level', headerClassName: 'super-app-theme--header'},
+            { field: 'category', headerName: 'Category', headerClassName: 'super-app-theme--header'},
+            { field: 'certDate', headerName: 'Certification Date', width: 150, headerClassName: 'super-app-theme--header' },
+            { field: 'expDate', headerName: 'Expiry Date', width: 125, headerClassName: 'super-app-theme--header' },
+            { field: 'username', headerName: 'Username', width: 125, headerClassName: 'super-app-theme--header' },
+            { field: 'email', headerName: 'Email', width: 200, headerClassName: 'super-app-theme--header'},
+            { field: 'mobile', headerName: 'Mobile #', width:125, headerClassName: 'super-app-theme--header' },
         ]
 
         const customToolbar = () => {
@@ -181,7 +181,23 @@ export default class Dashboard extends Component {
             rows={newRows}
             columns={columns}
             checkboxSelection
+            disableColumnMenu={true}
             slots={{toolbar: customToolbar}}
+            sx={{
+                fontWeight: "bold",
+                boxShadow: 10,
+                border: 2,
+                borderRadius: "35px",
+                borderColor: '#0eaddc',
+                '& .MuiDataGrid-cell:hover': {
+                  color: '#0b75b0',
+                },
+                '& .super-app-theme--header': {
+                    backgroundColor: '#0b75b0',
+                    color:"white",
+                    fontSize:"medium",
+                  },
+              }}
             />
         )
     }

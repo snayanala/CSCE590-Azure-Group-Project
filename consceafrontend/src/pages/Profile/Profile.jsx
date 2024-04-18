@@ -15,7 +15,7 @@ export default function Profile() {
                     <tr>Username: {data.username}</tr>
                 </table>
 
-                <button class="profilebtn">Upload Photo</button>
+                {/* <button class="profilebtn">Upload Photo</button> */}
                 <button class="profilebtn">Logout</button>
         </body>
     )
