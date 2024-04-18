@@ -25,24 +25,21 @@ export default class Dashboard extends Component {
 
     componentDidMount() {
         this.populateGrid()
+        this.setState({ selectedOption: this.state.certOptions[0]})
     }
 
     showTools() {
 
         //Called when user modifies year entered into search bar
-        const setYear = (e) => this.setState({ year: e.target.value })
         const handleSearchChange = (e) => {
-            console.log(e)
-            setYear(e)
-            this.addIDs()
+            this.setState({ year: e.target.value })
+            console.log(this.state.year)
         }
 
         // Called when user modifies certificate selected in dropdown
-        const setSelectedOption = (e) => this.setState({ selectedOption: e.target })
         const handleOptionChange = (e) => {
-            console.log(e)
-            setSelectedOption(e)
-            this.addIDs()
+            this.setState({ selectedOption: e })
+            console.log(this.state.selectedOption)
         }
 
         return (
@@ -58,7 +55,9 @@ export default class Dashboard extends Component {
                 <em className='toolLabel'>Certificate:</em>
                 <Select
                 className="certSelect"
-                options={this.certOptions}
+                id="certSelect"
+                options={this.state.certOptions}
+                value={this.state.selectedOption}
                 onChange={e => handleOptionChange(e)}
                 ></Select>
 
@@ -77,7 +76,6 @@ export default class Dashboard extends Component {
             denominator++
         })
         return(numerator/denominator)
-        // this.setState({ adoptionRate: numerator/denominator})
     }
 
     addIDs() {
@@ -118,6 +116,7 @@ export default class Dashboard extends Component {
 
         // Recalculated adoption rate
         const newAR = this.calculateAdoption(finalRows)
+        console.log(newAR)
 
         // TODO: Find a way to update AR ^
         // this.setState({ adoptionRate: newAR*100 })
