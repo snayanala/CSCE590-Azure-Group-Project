@@ -16,7 +16,7 @@ export default function Profile() {
                 </table>
 
                 <button class="profilebtn">Upload Photo</button>
-                <button class="profilebtn">Change Password</button>
+                <button class="profilebtn">Logout</button>
         </body>
     )
 }
