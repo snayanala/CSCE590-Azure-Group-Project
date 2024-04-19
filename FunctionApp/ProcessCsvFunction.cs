@@ -36,16 +36,17 @@ namespace FunctionApp
                 _logger.LogInformation(record.ToString());
                 var account = new Account
                 {
-                    Username = record.Username,
-                    ShaDigest = System.Text.Encoding.UTF8.GetBytes(record.Password),
-                    IsOnline = bool.Parse(record.IsOnline),
-                    Email = record.Email,
-                    Title = record.Title,
-                    Mobile = record.Mobile,
-                    Grade = record.Grade,
-                    FirstName = record.FirstName,
-                    LastName = record.LastName,
-                    Role = record.Role
+                    Id = record.id,
+                    FirstName = record.first_name,
+                    LastName = record.last_name,
+                    Email = record.email,
+                    Mobile = record.phone,
+                    Grade = record.grade,
+                    Role = record.role,
+                    Username = record.username,
+                    ShaDigest = System.Text.Encoding.UTF8.GetBytes("password"),
+                    IsOnline = false,
+                    Title = ""
                 };
                 _context.Accounts.Add(account);
             }
