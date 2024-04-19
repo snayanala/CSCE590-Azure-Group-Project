@@ -36,7 +36,7 @@ public class AccountController : ControllerBase {
         return Ok(outcome.Item2);
     }
 
-    [HttpPost("Create")]
+    /*[HttpPost("Create")]
     public async Task<IActionResult> Create([Required, FromBody] AccountCreationDTO bodyData) {
         AccountActionResult outcome = await _accountService.Create(bodyData.Username, bodyData.Hash, bodyData.Email, bodyData.Title, bodyData.Phone, bodyData.Grade, bodyData.FirstName, bodyData.LastName, bodyData.Role, bodyData.Id);
         if (0 > outcome) {
@@ -61,7 +61,9 @@ public class AccountController : ControllerBase {
         }
 
         return Ok();
-    }
+    }*/
+
+
     [HttpPost("Logout")]
     public async Task<IActionResult> Logout([Required] int accountId) {
         bool outcome = await _accountService.Logout(accountId);
@@ -73,6 +75,7 @@ public class AccountController : ControllerBase {
         var accounts = await _accountService.GetAllAsync();
         return accounts is null ? NotFound("Didnt work") : Ok(accounts);
     }
+    
 
 
 
