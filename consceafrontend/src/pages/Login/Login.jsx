@@ -1,20 +1,27 @@
-import axios from "axios";
+// LOGIN PAGE
+// PURPOSE: Landing page for app, used to login to specific user account
+
 import './Login.css'
+import axios from "axios";
 import UserConstants from "../../Components/UserConstants";
-import { BrowserRouter, Routes, Route, useNavigate} from "react-router-dom";
+import { useNavigate} from "react-router-dom";
 
 export default function Login() {
+  // Used to send this page to another page (Login -> Home)
   const navigate = useNavigate()
   
   // handles customer login
   async function LoginUser() {
     
+    // puts login form information into a const
     const form = document.getElementById("submitLogin")
 
+    // Unsure @Burt?
     form.addEventListener("submit", (e) => {
       e.preventDefault()
     })
 
+    // Handles logic for assigning entered username and password to a FormData object
     const formData = new FormData()
     const username = document.getElementById("username").value
     const password = await passToSHA256Hex((document.getElementById("password")).value)
@@ -23,6 +30,8 @@ export default function Login() {
     console.log("password: " + password)
     formData.append("username", username)
     formData.append("password", password)
+    // TODO: Delete this, and handle logic below for checking login credentials
+    // HOWEVER: May still need to use navigate("/App") at some point. unsure
     return navigate("/App")
   
     axios
@@ -52,26 +61,28 @@ export default function Login() {
       })
   }
 
+
   // Usage: Pass plain-text password string to passToSHA256Hex and it will return a hexadecimal string that encodes the password hash.
   // Use the encoded hexstring as the password hash parameter on the Login endpoints
-
-  async function hashPassword(pass) {
-    const unicodedPass = new TextEncoder().encode(pass)
-    return await crypto.subtle.digest('SHA-256', unicodedPass)
-  }
-
-  async function passToSHA256Hex(password) {
-    return await hashPassword(password).then((hash) => {
-      var digestBytes = new Uint8Array(hash)
-      var hex = ''
-      for (let i=0; i < digestBytes.length; ++i) {
-        var byteStr = digestBytes[i].toString(16)
+  
+  // DO NOT TOUCH: Burt created hashing process for passwords
+  async function hashPassword(pass) {                         //
+    const unicodedPass = new TextEncoder().encode(pass)       //
+    return await crypto.subtle.digest('SHA-256', unicodedPass)//
+  }                                                           //
+                                                              //
+  async function passToSHA256Hex(password) {                  //
+    return await hashPassword(password).then((hash) => {      //
+      var digestBytes = new Uint8Array(hash)                  //
+      var hex = ''                                            //
+      for (let i=0; i < digestBytes.length; ++i) {            //
+        var byteStr = digestBytes[i].toString(16)             //
         byteStr = byteStr.length === 1 ? '0' + byteStr : byteStr
-        hex = hex + byteStr
-      }
-      return hex
-    });
-
+        hex = hex + byteStr                                   //
+      }                                                       //
+      return hex                                              //
+    });                                                       //
+  // DO NOT TOUCH: Burt created hashing process for passwords
 
   }
 

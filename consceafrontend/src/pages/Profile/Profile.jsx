@@ -1,5 +1,10 @@
+// PROFILE PAGE
+// PURPOSE: Display user's profile information
+// TODO: Handle Logout
+// BONUSES: Reset Password, Profile Pictures
 import './Profile.css'
 
+// Mock profile information
 const data = { fName: "Ronak", lName: "Sanghavi", role:"Solutions Architect", email: "RonakSa@email.com", mobile:"8033221234", username:"RonakSa"};
 
 export default function Profile() {
@@ -15,6 +20,7 @@ export default function Profile() {
                     <tr>Username: {data.username}</tr>
                 </table>
 
+                {/* <button class="profilebtn">Reset Password</button> */}
                 {/* <button class="profilebtn">Upload Photo</button> */}
                 <button class="profilebtn">Logout</button>
         </body>

@@ -1,3 +1,6 @@
+// CERTIFICATES PAGE
+// PURPOSE: Display full catalogue of Certificates
+
 import './Certificates.css'
 
 // Example of a data array that
@@ -19,6 +22,7 @@ export default function Certificates() {
                     <th>Expertise</th>
                     <th>Category</th>
                 </tr>
+                {/* Maps the data without need for a loop */}
                 {data.map((val, key) => {
                     return (
                         <tr key={key}>

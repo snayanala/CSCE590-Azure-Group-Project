@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import axios from 'axios'
 
 // This Component is used to test frontend -- backend communication
+// we will not use
 
 const Sieve = ( ) => {
     const [limit, setLimit] = useState([])

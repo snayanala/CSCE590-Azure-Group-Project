@@ -1,12 +1,16 @@
-// For 404 errors: link here
+// 404 PAGE
+// PURPOSE: For 404 errors: link here
+// Hopefully this page is never seen, although Venkata may find it in thorough testing :D
 import { useEffect} from "react"
 import { useNavigate } from "react-router-dom"
 import './NoPage.css'
 
 export default function NoPage() {
-
+    
+    // Used to redirect user
     const navigate = useNavigate()
 
+    // Redirects user back to Home page after 2 seconds
     useEffect(() => {
         setTimeout(() => {
             navigate("/App/")

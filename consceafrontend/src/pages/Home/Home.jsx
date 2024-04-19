@@ -1,3 +1,6 @@
+// HOME PAGE
+// PURPOSE: Landing page post Login, displays USER's certificate info and allows for modification
+
 import './Home.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Select from 'react-select'
@@ -7,18 +10,22 @@ import Modal from 'react-bootstrap/Modal';
 
 // Example of a data array that
 // you might receive from an API
+// data: Mock certificates employees have achieved
 const data = [
     { certification: "AZ-900: A Guide to becoming a professional", id: "244322", certifcationDate: "06/24/2011", status:"Permanent", expiryDate:"12/31/2999"},
     { certification: "AZ-1400", id: "243352", certifcationDate: "11/13/2023", status:"Ok", expiryDate:"11/13/2024"},
     { certification: "AZ-2400", id: "345534", certifcationDate: "02/01/2024", status:"Ok", expiryDate:"02/01/2025"},
 ]
 
+// certs: *improperly formatted* Mock list of all certificates
 const certs = [
     { id: "23454", desc: "AZ-900: A Guide to becoming a professional" },
     { id: "24532", desc: "AZ-1400" },
     { id: "26421", desc: "AZ-2400" },
 ]
 
+// Allows for certificates to be listed in a dropdown
+// TODO: May have to change format w/ real data
 const certOptions = certs.map((certInfo) => {
     return {
         value: certInfo.id,
@@ -27,21 +34,34 @@ const certOptions = certs.map((certInfo) => {
 })
 
 export default function Home() {
+    // Used for displaying the 'Add New' modal
     const [showAdd, setShowAdd] = useState(false);
+
+    // Used for displaying a 'Modify (a cert)' modal
     const [showModify, setShowModify] = useState(false);
+
+    // Used for displaying a 'Delete (a cert)' modal
     const [showDelete, setShowDelete] = useState(false);
 
+    // Used to load certification date for a specific certificate when 'Modify' is selected
     const [modDate, setModDate] = useState(new Date().toLocaleDateString());
+
+    // Used to load expiry date for a specific certificate when 'Modify' is selected
     const [modExpiry, setModExpiry] = useState(new Date().toLocaleDateString());
+
+    // Used to load certification as default option for a specific certificate when 'Modify' is selected
     const [modDefaultOption, setModDefaultOption] = useState(0); 
 
-    const handleCloseAdd = () => setShowAdd(false);
-    const handleShowAdd = () => setShowAdd(true);
-    const handleCloseModify = () => setShowModify(false);
-    const handleShowModify = () => setShowModify(true);
-    const handleCloseDelete = () => setShowDelete(false);
-    const handleShowDelete = () => setShowDelete(true);
+    // DO NOT TOUCH (unless adding or removing a state function)
+    const handleCloseAdd = () => setShowAdd(false);         //
+    const handleShowAdd = () => setShowAdd(true);           //
+    const handleCloseModify = () => setShowModify(false);   //
+    const handleShowModify = () => setShowModify(true);     //
+    const handleCloseDelete = () => setShowDelete(false);   //
+    const handleShowDelete = () => setShowDelete(true);     //
+    // DO NOT TOUCH (unless adding or removing a state function)
 
+    // Called when a 'Modify' modal is opened, calls all necessary state functions
     const modHandler = (date, exp, index) => {
         setModDefaultOption(index)
         setModDate(new Date(date).toISOString().slice(0,10))
@@ -61,6 +81,7 @@ export default function Home() {
                     <th>Status</th>
                     <th>Expiry Date</th>
                 </tr>
+                {/* Maps data without need for modal */}
                 {data.map((val, key) => {
                     return (
                         <tr key={key}>
@@ -68,17 +89,21 @@ export default function Home() {
                             <td>{val.certifcationDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
+                            {/* Button to open modal to modify a specific certificate */}
                             <td className="btns"><button onClick={ () => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
+                            {/* Button to open modal to delete a specific certificate */}
                             <td className="btns"><button onClick={handleShowDelete} className="certCRUD">Delete</button></td>
                         </tr>
                     )
                 })}
             </table>
 
+            {/* Button to open modal to add a new certificate */}
             <button onClick={handleShowAdd} className="addnew">Add New</button>
             
         </main>
 
+        {/* TODO: In all modals, you will have to add small logic to existing forms to link them to controllers */}
 
                 {/* MODAL FOR ADDING A NEW CERTIFICATE */}
         <Modal show={showAdd} onHide={handleCloseAdd}>

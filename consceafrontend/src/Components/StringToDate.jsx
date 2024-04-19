@@ -1,3 +1,5 @@
+// PURPOSE: Converts string to date object
+// DO NOT TOUCH
 export default function stringToDate(_date,_format,_delimiter)
 {
             var formatLowerCase=_format.toLowerCase();
