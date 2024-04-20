@@ -12,7 +12,6 @@
     <PackageReference Include="Microsoft.Azure.Functions.Worker" Version="1.19.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Storage.Blobs" Version="6.0.0" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" Version="1.15.1" />
-    <!-- <PackageReference Include="Microsoft.NET.Sdk.Functions" Version="4.3.0" /> -->
   </ItemGroup>
   <ItemGroup>
     <None Update="host.json">
@@ -31,7 +30,6 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Conscea_Api">
-      <!-- <HintPath>lib\Conscea_Api.dll</HintPath> -->
       <HintPath>..\Conscea-Api\bin\Debug\net7.0\Conscea_Api.dll</HintPath>
     </Reference>
 </ItemGroup>
