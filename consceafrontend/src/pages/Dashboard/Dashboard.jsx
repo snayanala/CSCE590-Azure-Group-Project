@@ -1,3 +1,5 @@
+// DASHBOARD PAGE
+// PURPOSE: Display user's profile information
 import './Dashboard.css'
 import React, { Component } from 'react';
 import { DataGrid, GridToolbarContainer, GridCsvExportMenuItem } from '@mui/x-data-grid';
@@ -6,15 +8,22 @@ import stringToDate from '../../Components/StringToDate';
 
 export default class Dashboard extends Component {
 
+    // can't say I 100% understand the logic but its the constructor for when this page is initially loaded
     constructor(props) {
         super(props)
+        
+        // Mock cert data
+        // IMPORTANT: NEED TO HAVE { id: "*", desc: "All"} AS FIRST CERT OPTION NO MATTER WHAT (may have to insert it into g)
+        //  This allows page to load in with all the certificates as default value
         this.certs = [
             { id: "*", desc: "All"},
             { id: "23454", desc: "AZ-900: A Guide to becoming a professional" },
             { id: "24532", desc: "AZ-1400" },
             { id: "26421", desc: "AZ-2400" },
         ]
-        this.state = { year:2024, adoptionRate:0, allEmps: [], data: [], certOptions:
+
+        // Sets default states for all 'state' variables (meaning they are reactive)
+        this.state = { year:2024, adoptionRate:0, data: [], certOptions:
             this.certs.map((certInfo) => {
             return {
                 value: certInfo.id,
@@ -23,11 +32,16 @@ export default class Dashboard extends Component {
         })}
     }
 
+    // I do not understand this thing
+    // It works like this so maybe don't touch it?
+    // It DOES need to call populateGrid I know that
+    // Could be replaced by useEffect I think but don't really understand that either
     componentDidMount() {
         this.populateGrid()
         this.setState({ selectedOption: this.state.certOptions[0]})
     }
 
+    // Used to load Year, Certificate Select, and Adoption Rate
     showTools() {
 
         //Called when user modifies year entered into search bar
@@ -42,6 +56,7 @@ export default class Dashboard extends Component {
 
         return (
             <div className='tools'>
+                {/* Year entry and its label */}
                 <em className='toolLabel'>Year:</em>
                 <input
                 type="number"
@@ -50,6 +65,7 @@ export default class Dashboard extends Component {
                 onChange={e => handleSearchChange(e)}
                 />
 
+                {/* Sort by certificate selection & its label */}
                 <em className='toolLabel'>Certificate:</em>
                 <Select
                 className="certSelect"
@@ -59,11 +75,13 @@ export default class Dashboard extends Component {
                 onChange={e => handleOptionChange(e)}
                 ></Select>
 
+                {/* Displays live adoption rate sorting through currently displayed cert statuses */}
                 <em className='toolLabel'>Adoption Rate: {this.state.adoptionRate}%</em>
             </div>
         )
     }
 
+    // Tool function used to calculate the new adoption rate
     calculateAdoption(tempRows) {
         let numerator = 0
         let denominator = 0
@@ -76,14 +94,18 @@ export default class Dashboard extends Component {
         return(((numerator/denominator)*100).toFixed(0))
     }
 
+    // Performs many calculations, called whenever a year/certification tool value is changed
+    // Adds IDs to the rows of data so they can be mapped properly
     addIDs() {
         const finalRows = []
         let count = 0
         let status = ""
+        // IF the current selection is "All" certificates
         if (this.state.selectedOption === this.state.certOptions[0]) {
             this.state.data.forEach(e => {
                 // changes certification date string to Date object for manipulation
                 var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
+                // Decides status of this employee/cert combo
                 if (cDate.getFullYear() == this.state.year) {
                     status = "Certified"
                 } else {
@@ -110,37 +132,43 @@ export default class Dashboard extends Component {
                 
                 count++
             })
+            // The selected certificate is a specific ONE, not 'All'
         } else {
             this.state.data.forEach(e => {
+                // Filters just the data for specified certificate
                 if (e.certification === this.state.selectedOption.label) {
-                    // changes certification date string to Date object for manipulation
-                var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
-                if (cDate.getFullYear() == this.state.year) {
-                    status = "Certified"
-                } else {
-                    status = "Did not certify"
-                }
 
-                // prep data for datagrid
-                finalRows.push({
-                    id: count,
-                    name: e.fName + " " +e.lName,
-                    email: e.email,
-                    mobile: e.mobile,
-                    role: e.role,
-                    grade: e.grade,
-                    level: e.level,
-                    category: e.category,
-                    username: e.username,
-                    certName: e.certification,
-                    // Gets neatly formatted string version of certification date object
-                    certDate: cDate.toLocaleDateString("en-US"),
-                    // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
-                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US"),
-                    status: status,
-                })
+                    // changes certification date string to Date object for manipulation
+                    var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
+
+                    // Decides status of this employee/cert combo
+                    if (cDate.getFullYear() == this.state.year) {
+                        status = "Certified"
+                    } else {
+                        status = "Did not certify"
+                    }
+
+                    // prep data for datagrid
+                    finalRows.push({
+                        id: count,
+                        name: e.fName + " " +e.lName,
+                        email: e.email,
+                        mobile: e.mobile,
+                        role: e.role,
+                        grade: e.grade,
+                        level: e.level,
+                        category: e.category,
+                        username: e.username,
+                        certName: e.certification,
+                        // Gets neatly formatted string version of certification date object
+                        certDate: cDate.toLocaleDateString("en-US"),
+                        // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
+                        expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US"),
+                        status: status,
+                    })
                 
-                count++
+                    // Used for adding the IDs to rows (only needed for mapping)
+                    count++
             }
         })
         }
@@ -156,6 +184,7 @@ export default class Dashboard extends Component {
 
     formatTable() {
         
+        // DO NOT TOUCH (unless we want to change content/order of datagrid columns)
         const columns = [
             { field: 'name', headerName: 'Employee Name', width: 200, headerClassName: 'super-app-theme--header' },
             { field: 'role', headerName: 'Role', width: 175, headerClassName: 'super-app-theme--header' },
@@ -171,6 +200,8 @@ export default class Dashboard extends Component {
             { field: 'mobile', headerName: 'Mobile #', width:125, headerClassName: 'super-app-theme--header' },
         ]
 
+        // Displays only "Download to CSV  (Excel)" button
+        // DO NOT TOUCH (unless styling)
         const customToolbar = () => {
             return (
                 <GridToolbarContainer>
@@ -181,6 +212,7 @@ export default class Dashboard extends Component {
 
         // Returns refreshed rows, then new adoption rate for those rows
         const [newRows, adRate] = this.addIDs()
+        // If the adoption rate is new, update it
         if (this.state.adoptionRate !== adRate) {
             this.setState({ adoptionRate: adRate })
         }        
@@ -189,10 +221,10 @@ export default class Dashboard extends Component {
             <DataGrid
             rows={newRows}
             columns={columns}
-            checkboxSelection
-            disableColumnMenu={true}
-            slots={{toolbar: customToolbar}}
-            sx={{
+            checkboxSelection // could remove this, idk the purpose
+            disableColumnMenu={true} // looks ugly, can reenable for slightly more functionality if we want
+            slots={{toolbar: customToolbar}} // Displays our custom 'Download as CSV'-only toolber
+            sx={{   // Styling, welcome to enhance
                 fontWeight: "bold",
                 boxShadow: 10,
                 border: 2,
@@ -211,20 +243,29 @@ export default class Dashboard extends Component {
         )
     }
   
+    // I do not fully understand the rules of render but I know it is what is being displayed
     render() {
 
         return (
             <main>
                 <h1>Dashboard</h1>
-                {this.showTools()}
+                {/* Our year/select cert/adoption rate tools */}
+                {this.showTools()}  
+                {/* Displays DataGrid and its toolbar (Download as CSV) */}
                 {this.formatTable()}
             </main>
         )
     }
 
+    // Called upon page load and refresh
+    // THIS (I believe) is where controllers will be called
     async populateGrid() {
+
         // Example of a data array that
         // you might receive from an API
+        // IMPORTANT: THIS IS HOW WE SHOULD FORMAT DATA TO COME IN FROM THE BACKEND
+        // IT IS PERFECT LIKE THIS
+        // NEED EVERY CERTIFICATE (NO MATTER THE STATUS (CERTIFIED, EXPIRED, NONE)) LINKED TO EVERY EMPLOYEE
         const rawData = [
             { id: 1323, fName: "Ronak", lName: "Sanghavi", email:"ronsang@email.com", mobile:"8031234567", role:"Solutions Architect", grade:"F", username:"RonakSa", certification: "AZ-900: A Guide to becoming a professional", level:"Foundation", category:"Developer", certDate: "10/13/2023"},
             { id: 4875, fName: "Venkata", lName: "Achanti", email:"venkach@email.com", mobile:"1233498431", role:"Vice President", grade:"C", username:"VenkataAc", certification: "AZ-900: A Guide to becoming a professional", level:"Foundation", category:"Developer", certDate: "02/1/2024"},
@@ -234,15 +275,7 @@ export default class Dashboard extends Component {
             { id: 4875, fName: "Venkata", lName: "Achanti", email:"venkach@email.com", mobile:"1233498431", role:"Vice President", grade:"C", username:"VenkataAc", certification: "AZ-2400", level:"Advanced", category:"Architect", certDate: "04/12/2024"},
         ]
 
-        const eachEmp = []
-        rawData.forEach(e => {
-            if (!eachEmp.includes(e.id)) {
-                eachEmp.push(e.id)
-            }
-        })
-
-        await this.setState({ data: rawData, allEmps: eachEmp, selectedOption: this.state.certOptions[0] })
-
-        console.log(this.state)
+        // Sets some states for page based on imported data
+        await this.setState({ data: rawData, selectedOption: this.state.certOptions[0] })
     }
 }

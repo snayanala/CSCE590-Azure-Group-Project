@@ -1,6 +1,5 @@
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
 import './index.css';
 import '../node_modules/bootstrap/dist/css/bootstrap.min.css';
 import Login from './pages/Login/Login.jsx'
@@ -11,9 +10,8 @@ import Dashboard from './pages/Dashboard/Dashboard.jsx'
 import Certificates from './pages/Certificates/Certificates.jsx'
 import Profile from './pages/Profile/Profile.jsx'
 
-import reportWebVitals from './reportWebVitals';
-
 // sets the navigation for the app
+// LIKELY will not need to touch this unless changing/adding new route
 export default function App() {
   return (
     <BrowserRouter>
@@ -37,8 +35,3 @@ export default function App() {
 }
 const root = ReactDOM.createRoot(document.getElementById("root"))
 root.render(App())
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();

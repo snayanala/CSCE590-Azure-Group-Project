@@ -1,3 +1,6 @@
+// PURPOSE: 'Global' Storage between pages (e.g. logged in user)
+// Not sure if we'll use these for maintaining logged in account
+// Its not secure but it works?
 class UserConstants {
     static setLocalStorage(key, value) {
       try {

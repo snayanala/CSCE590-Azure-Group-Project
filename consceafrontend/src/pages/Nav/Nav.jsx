@@ -1,3 +1,6 @@
+// NAV PAGE
+// PURPOSE: Shared across all logged-in app pages, creates the interactable bar at the top
+// WARNING: Unless we remove Profile, this likely should not be touched
 import './Nav.css'
 import { Outlet, Link } from "react-router-dom";
 

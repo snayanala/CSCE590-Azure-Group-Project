@@ -1,12 +1,14 @@
-// using System.Reflection.Metadata.Ecma335;
-// using System.Runtime.CompilerServices;
-// using Conscea_Api.Models.DTOs;
-// using Microsoft.AspNetCore.Mvc;
 
+
+
+using System.Collections;
+using System.Collections.Immutable;
 using Conscea_Api.Data;
 using Conscea_Api.Models;
+using Conscea_Api.Models.DTOs;
 using Conscea_Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Net.Http.Headers;
 
 namespace Conscea_Api.Services;
 
@@ -79,26 +81,42 @@ public class AccountService : IAccountService
     //         new AccountEntryDTO {Id = user.Id, username = user.Username}));
     //     return ret;
     // }
-    public async Task<IEnumerable<Account>?> GetAllAsync()
+    private struct AccEntDTOAccumulate {
+        public AccountEntryDTO[] AccEnt {get;set;}
+        public int NextIdx {get;set;}
+    }
+
+    public async Task<IEnumerable<AccountEntryDTO>?> GetAllAsync()
     {
-        try {
-            return await Task.FromResult(_ctx.Accounts.AsEnumerable());
-        } catch { return null; }
-            
+        Account[] accountDBSetSnapshot = await _ctx.Accounts.ToArrayAsync<Account>();
+        return accountDBSetSnapshot.Aggregate(
+            new AccEntDTOAccumulate() {
+                AccEnt  = new AccountEntryDTO[accountDBSetSnapshot.Length],
+                NextIdx = 0
+            }, 
+            (accumulate, next) => {
+                accumulate.AccEnt[accumulate.NextIdx++].DeriveFromAccount(next);
+                return accumulate;
+            },
+             accumulate => accumulate.AccEnt);
+
     }
 
 
-    public Task DeleteUser(int id)
+    public async Task<bool> DeleteUser(int id)
     {
-        try {
-            var user = _ctx.Accounts.Find(id);
-            _ctx.Accounts.Remove(user);
-            _ctx.SaveChanges();
+        Account? user = await _ctx.Accounts.FindAsync(id);
+        if (user is null)
+            return false;
+        
+        _ctx.Accounts.Remove(user);
+        await _ctx.SaveChangesAsync();
+        
+        return true;
 
-        } catch { throw; }       
-
-        return Task.CompletedTask;
     }
+
+
 
     public async Task<Tuple<AccountActionResult, int>> Login(string username, string digestHexString)
     {
@@ -118,7 +136,7 @@ public class AccountService : IAccountService
         return new Tuple<AccountActionResult, int>(AccountActionResult.OKAY, acc.Id);
     }
 
-    public async Task<bool> Logout(Guid accId)
+    public async Task<bool> Logout(int accId)
     {
         Account? acc = await _ctx.Accounts.FindAsync(accId);
         if (acc is null)
@@ -203,7 +221,7 @@ public class AccountService : IAccountService
         return ret;
     }
 
-    public async Task<bool> Logout(int accId)
+    /*public async Task<bool> Logout(int accId)
     {
         Account? acc = await _ctx.Accounts.FindAsync(accId);
         if (acc is null)
@@ -213,5 +231,5 @@ public class AccountService : IAccountService
         
         acc.IsOnline = false;
         return true;
-    }
+    }*/
 }
