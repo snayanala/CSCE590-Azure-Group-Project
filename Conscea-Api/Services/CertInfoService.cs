@@ -6,9 +6,11 @@
 using Conscea_Api.Data;
 using Conscea_Api.Models;
 using Conscea_Api.Services.Interfaces;
+using Conscea_Api.Services.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Conscea_Api.Services;
+
 
 public class CertInfoService : ICertInfoService
 {
@@ -23,43 +25,43 @@ public class CertInfoService : ICertInfoService
         CertInfo? cert = await _ctx.CertInfos.FindAsync(certId);
 
         if (cert != null)
-            throw new KeyNotFoundException("Certification with this ID already exists.");
-        try
-        {
-            var my_item = _ctx.CertInfos.Find(certId);
-            CertInfo certificate = new CertInfo {
-                Id = certId,
-                Name = name,
-                Level = level,
-                Category = category,
-                Expire = expire,
-            };
-            await _ctx.CertInfos.AddAsync(certificate);
-            await _ctx.SaveChangesAsync();
+            throw new DuplicateKeyException<CertInfo>(cert, 
+                (c) => $"[Certificate] Name: {c.Name}\tId: {c.Id}\tCategory: {c.Category}");
 
-            return;
-        } catch { throw; }
-    }
-
-public Task DeleteCertification(Guid id)
-    {
-        try {
-            var certificate = _ctx.CertInfos.Find(id);
-            _ctx.CertInfos.Remove(certificate);
-            _ctx.SaveChanges();
-
-        } catch { throw; }       
-
-        return Task.CompletedTask;
-    }
-
-
-    public Task<IEnumerable<CertInfo>> GetAllAsync()
-    {
-        try {
-            return Task.FromResult(_ctx.CertInfos.AsEnumerable());
-        } catch { throw; }
             
+        // What is this doing here twice? 
+        // var my_item = _ctx.CertInfos.Find(certId);
+
+        CertInfo certificate = new CertInfo {
+            Id = certId,
+            Name = name,
+            Level = level,
+            Category = category,
+            Expire = expire,
+        };
+        await _ctx.CertInfos.AddAsync(certificate);
+        await _ctx.SaveChangesAsync();
+
+        return;
+    }
+
+    public async Task DeleteCertification(Guid id)
+    {
+        
+        CertInfo? certificate = _ctx.CertInfos.Find(id);
+        if (certificate is null) {
+            throw new KeyNotFoundException($"{id} not found.");
+        }
+        _ctx.CertInfos.Remove(certificate);
+        await _ctx.SaveChangesAsync();
+
+    }
+
+
+    public async Task<IEnumerable<CertInfo>> GetAllAsync()
+    {
+        return await _ctx.CertInfos.ToArrayAsync();
     }
 
 }
+

@@ -5,6 +5,7 @@
 
 using Conscea_Api.Data;
 using Conscea_Api.Models;
+using Conscea_Api.Services.Exceptions;
 using Conscea_Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,84 +18,76 @@ public class CertArchiveService : ICertArchiveService
 
     public CertArchiveService(ConsceaContext ctx) { _ctx = ctx; }
 
-    public async Task AddCertification(Guid userId, string certId, DateTime certDate)
+    public async Task AddCertification(int userId, string certId, DateTime certDate)
     {
         CertInfo? my_cert = await _ctx.CertInfos.Where(s=>s.Id==certId).Select(s=>s).FirstOrDefaultAsync();
         if (my_cert is null)
-            throw new InvalidOperationException("Certification with specified ID does not exist.");
-        try
-        {
-            var my_item = _ctx.CertInfos.Find(certId);
-            CertArchive cert = new CertArchive {
-                Id = Guid.NewGuid(),
-                CertId = certId,
-                AccountId = userId,
-                CertifiedDate = certDate,
-                ExpiryDate = certDate.AddDays(360)
-            };
-            _ctx.SaveChanges();
+            throw new KeyNotFoundException($"Certificate archive entry with certificate ID, \"{certId}\" not found in database.");
+        var my_item = _ctx.CertInfos.Find(certId);
+        CertArchive cert = new CertArchive {
+            Id = Guid.NewGuid(),
+            CertId = certId,
+            AccountId = userId,
+            CertifiedDate = certDate,
+            ExpiryDate = certDate.AddDays(360)
+        };
+        _ctx.SaveChanges();
 
-            return;
-        } catch
-        {
-            throw;
-        }
+        return;
     }
 
-    public async Task AddCertification(Guid userId, string certId, DateTime certDate, DateTime expDate)
+    public async Task AddCertification(int userId, string certId, DateTime certDate, DateTime expDate)
     {
         CertInfo? my_cert = await _ctx.CertInfos.Where(s=>s.Id==certId).Select(s=>s).FirstOrDefaultAsync();
         if (my_cert is null)
-            throw new InvalidOperationException("Certification with specified ID does not exist.");
-        try
-        {
-            var my_item = _ctx.CertInfos.Find(certId);
-            CertArchive cert = new CertArchive {
-                Id = Guid.NewGuid(),
-                CertId = certId,
-                AccountId = userId,
-                CertifiedDate = certDate,
-                ExpiryDate = expDate,
-            };
-            _ctx.SaveChanges();
+            throw new KeyNotFoundException($"Certificate archive entry with certificate ID, \"{certId}\" not found in database.");
 
-            return;
-        } catch
-        {
-            throw;
-        }
+        var my_item = await _ctx.CertInfos.FindAsync(certId);
+        CertArchive cert = new CertArchive {
+            Id = Guid.NewGuid(),
+            CertId = certId,
+            AccountId = userId,
+            CertifiedDate = certDate,
+            ExpiryDate = expDate,
+        };
+        await _ctx.SaveChangesAsync();
+
+        return;
+
+        
     }
 
-    public async Task DeleteCertification(Guid userId, string certId)
+    public async Task DeleteCertification(int userId, string certId)
     {
         // Find the specific certification entry for the given user and certification IDs
         var certification = await _ctx.CertArchives.Where(c => c.CertId == certId && c.AccountId == userId).FirstOrDefaultAsync();
 
         // Check if the certification was actually found
         if (certification == null){
-            throw new KeyNotFoundException("No certification found with the specified ID for this user.");
+            throw new KeyNotFoundException($"Certificate archive entry with User ID, \"{userId}\" not found in database.");
         }
 
         // Remove the certification from the database
         _ctx.CertArchives.Remove(certification);
-        _ctx.SaveChanges();
+        await _ctx.SaveChangesAsync();
     }
 
 
-    public Task<IEnumerable<CertArchive>?> GetAllByUser(Guid userId)
+    public async Task<IEnumerable<CertArchive>?> GetAllByUser(int userId)
     {
-        var items = _ctx.CertArchives.Where(cert => cert.AccountId == userId).Select(i => i).ToList();
+        var items = await _ctx.CertArchives.Where(cert => cert.AccountId == userId).Select(i => i).ToListAsync();
 
-        return Task.FromResult<IEnumerable<CertArchive>?>(items);
+        return items;
     }
 
-    public async Task<IEnumerable<CertInfo>?> GetAllUserCertsAsync(Guid userId)
+    public async Task<IEnumerable<CertInfo>?> GetAllUserCerts(int userId)
     {
         // Get all CertArchive entries for the given userId
-        var certIds = await _ctx.CertArchives
+        var certIds = _ctx.CertArchives
                                 .Where(cert => cert.AccountId == userId)
                                 .Select(cert => cert.CertId)
-                                .ToListAsync();
+                                .ToHashSet();  // changed this to output a HashSet so that
+                                               // certIds.Contains(...) is big O(1)
 
         // Use the collected certIds to find all matching CertInfo entries
         var certInfos = await _ctx.CertInfos
@@ -115,7 +108,7 @@ public class CertArchiveService : ICertArchiveService
         // Check if the certification was actually found
         if (cert == null)
         {
-            throw new KeyNotFoundException("No certification found with the specified ID for this user.");
+            throw new KeyNotFoundException($"Certificate archive with Id, \"{Id}\" not found in database.");
         }
 
         // Update the expiry date based on certDate plus 360 days

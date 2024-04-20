@@ -10,7 +10,7 @@ public class CertArchive : IComparable<CertArchive>
     public Guid Id { get; set; }
 
     [Required, ForeignKey("Account")]
-    public Guid AccountId { get; set; }
+    public int AccountId { get; set; }
 
     [Required, ForeignKey("Certificate")]
     public string CertId { get; set; }
