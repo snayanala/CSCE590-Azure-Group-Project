@@ -1,7 +1,10 @@
+using System;
 using System.IO;
 using System.Threading.Tasks;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
+using System.Text;
 using CsvHelper;
 using System.Globalization;
 using Conscea_Api.Data;
@@ -12,32 +15,35 @@ namespace FunctionApp
 {
     public class ProcessCsvFunction
     {
-        private readonly ILogger<ProcessCsvFunction> _logger;
+        // private readonly ILogger<ProcessCsvFunction> _logger;
         private readonly ConsceaContext _context;
 
-        public ProcessCsvFunction(ILogger<ProcessCsvFunction> logger, ConsceaContext context)
+        // public ProcessCsvFunction(ILogger<ProcessCsvFunction> logger, ConsceaContext context)
+        public ProcessCsvFunction(ConsceaContext context)
         {
-            _logger = logger;
+            // _logger = logger;
             _context = context;
         }
 
-        private static byte[] GetHash(string pass) {
+        private static byte[] GetHash(string pass)
+        {
             return SHA256.Create().ComputeHash(Encoding.UTF8.GetBytes(pass));
         }
+
 
         [Function(nameof(ProcessCsvFunction))]
         public async Task Run([BlobTrigger("upload-employee/{name}.csv", Connection = "AzureWebJobsStorage")] Stream stream, string name)
         {
-            _logger.LogInformation($"C# Blob trigger function Processed blob\n Name: {name}\n Blob content:");
+            // _logger.LogInformation($"C# Blob trigger function Processed blob\n Name: {name}\n Blob content:");
             using var reader = new StreamReader(stream);
             using var csv = new CsvReader(reader, CultureInfo.InvariantCulture);
-            
+
             // parse the .csv file into dynamic records
             var records = csv.GetRecords<dynamic>();
-            
+
             foreach (var record in records)
             {
-                _logger.LogInformation(record.ToString());
+                // _logger.LogInformation(record.ToString());
                 var account = new Account
                 {
                     Id = record.id,
@@ -55,7 +61,7 @@ namespace FunctionApp
                 _context.Accounts.Add(account);
             }
             await _context.SaveChangesAsync();
-            _logger.LogInformation($"Processed {records.Count} records from blob {name}");
+            // _logger.LogInformation($"Processed records from blob {name}");
         }
     }
 }
