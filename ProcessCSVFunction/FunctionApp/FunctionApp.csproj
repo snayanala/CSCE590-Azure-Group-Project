@@ -26,11 +26,11 @@
     <Using Include="System.Threading.ExecutionContext" Alias="ExecutionContext" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Conscea-Api\Conscea-Api.csproj" />
+    <ProjectReference Include="..\..\Conscea-Api\Conscea-Api.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Conscea_Api">
-      <HintPath>..\Conscea-Api\bin\Debug\net7.0\Conscea_Api.dll</HintPath>
+      <HintPath>..\..\Conscea-Api\bin\Debug\net7.0\Conscea_Api.dll</HintPath>
     </Reference>
 </ItemGroup>
 </Project>
