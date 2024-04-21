@@ -1,0 +1,15 @@
+import axios from 'axios';
+
+const API_URL = 'http://localhost:3000/App/api';
+
+export const addCertificate = async (certificateData) => {
+  return axios.post(`${API_URL}/certificates`, certificateData);
+};
+
+export const updateCertificate = async (id, certificateData) => {
+  return axios.put(`${API_URL}/certificates/${id}`, certificateData);
+};
+
+export const deleteCertificate = async (id) => {
+  return axios.delete(`${API_URL}/certificates/${id}`);
+};
