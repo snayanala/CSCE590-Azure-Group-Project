@@ -1,0 +1,81 @@
+using Conscea_Api.Models;
+using Conscea_Api.Services.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Conscea_Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class CertArchiveController : ControllerBase
+{
+    private readonly ICertArchiveService _certArchiveService;
+
+    public CertArchiveController(ICertArchiveService certArchiveService)
+    {
+        _certArchiveService = certArchiveService;
+    }
+
+    // GET: api/CertArchive/{userId}
+    [HttpGet("{userId}")]
+    public async Task<ActionResult<IEnumerable<CertArchive>>> GetUserCertificates(int userId)
+    {
+        var certs = await _certArchiveService.GetAllByUser(userId);
+        if (certs == null || !certs.Any())
+        {
+            return NotFound($"No certificates found for user with ID {userId}.");
+        }
+        return Ok(certs);
+    }
+
+    // POST: api/CertArchive/AddCertification
+    [HttpPost("AddCertification")]
+    public async Task<ActionResult> AddCertification(int UserId, string CertId, DateTime CertifiedDate, DateTime? ExpiryDate)
+    {
+        try
+        {
+            if (ExpiryDate.HasValue)
+            {
+                await _certArchiveService.AddCertification(UserId, CertId, CertifiedDate, ExpiryDate.Value);
+            }
+            else
+            {
+                await _certArchiveService.AddCertification(UserId, CertId, CertifiedDate);
+            }
+            return Ok("Certification added successfully.");
+        }
+        catch (Exception ex)
+        {
+            return BadRequest($"Error adding certification: {ex.Message}");
+        }
+    }
+
+    // PUT: api/CertArchive/UpdateCertification/{id}
+    [HttpPut("UpdateCertification/{id}")]
+    public async Task<ActionResult> UpdateCertificationDates(Guid id, DateTime CertifiedDate, DateTime? ExpiryDate)
+    {
+        try
+        {
+            await _certArchiveService.UpdateDates(id, CertifiedDate, ExpiryDate);
+            return Ok("Certification dates updated successfully.");
+        }
+        catch (Exception ex)
+        {
+            return BadRequest($"Error updating certification: {ex.Message}");
+        }
+    }
+
+    // DELETE: api/CertArchive/{userId}/{certId}
+    [HttpDelete("{userId}/{certId}")]
+    public async Task<ActionResult> DeleteCertification(int userId, string certId)
+    {
+        try
+        {
+            await _certArchiveService.DeleteCertification(userId, certId);
+            return Ok("Certification deleted successfully.");
+        }
+        catch (Exception ex)
+        {
+            return BadRequest($"Error deleting certification: {ex.Message}");
+        }
+    }
+}
