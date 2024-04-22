@@ -1,8 +1,8 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Conscea_Api.Models;
-
 
 public class CertArchive : IComparable<CertArchive>
 {

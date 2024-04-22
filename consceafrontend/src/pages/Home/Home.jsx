@@ -1,12 +1,10 @@
-// HOME PAGE
-// PURPOSE: Landing page post Login, displays USER's certificate info and allows for modification
-
-import './Home.css'
+import React, { useState } from 'react';
+import './Home.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import Select from 'react-select'
-import { useState } from 'react';
+import Select from 'react-select';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
+import { addCertificate, updateCertificate, deleteCertificate } from '.services/apiService';
 
 // Example of a data array that
 // you might receive from an API
@@ -47,10 +45,10 @@ export default function Home() {
     const [modDate, setModDate] = useState(new Date().toLocaleDateString());
 
     // Used to load expiry date for a specific certificate when 'Modify' is selected
-    const [modExpiry, setModExpiry] = useState(new Date().toLocaleDateString());
+    const [modExpiry, setModExpiry]  = useState(new Date().toLocaleDateString());
 
     // Used to load certification as default option for a specific certificate when 'Modify' is selected
-    const [modDefaultOption, setModDefaultOption] = useState(0); 
+    const [modDefaultOption, setModDefaultOption] = useState(0);
 
     // DO NOT TOUCH (unless adding or removing a state function)
     const handleCloseAdd = () => setShowAdd(false);         //
@@ -69,6 +67,23 @@ export default function Home() {
         handleShowModify()
      }
 
+    // Controller function to create a new certificate
+    const createCertificate = (certification, certDate, certExpiry) => {
+        // Add logic here to create a new certificate object using the values from the form elements
+        // and add it to the `data` array
+    }
+
+    // Controller function to update an existing certificate
+    const updateCertificate = (id, certDate, certExpiry) => {
+        // Add logic here to update the certificate object in the `data` array with the ID `id`
+        // using the values from the form elements
+    }
+
+    // Controller function to delete a certificate
+    const deleteCertificate = (id) => {
+        // Add logic here to remove the certificate object with the ID `id` from the `data` array
+    }
+
     return (
         <>
         <main>
@@ -86,13 +101,13 @@ export default function Home() {
                     return (
                         <tr key={key}>
                             <td>{val.certification}</td>
-                            <td>{val.certifcationDate}</td>
+<td>{val.certifcationDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
                             {/* Button to open modal to modify a specific certificate */}
-                            <td className="btns"><button onClick={ () => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
+                            <td className="btns"><button onClick={() => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
                             {/* Button to open modal to delete a specific certificate */}
-                            <td className="btns"><button onClick={handleShowDelete} className="certCRUD">Delete</button></td>
+                            <td className="btns"><button onClick={() => deleteCertificate(val.id)} className="certCRUD">Delete</button></td>
                         </tr>
                     )
                 })}
@@ -129,7 +144,7 @@ export default function Home() {
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={handleCloseAdd}>
+            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => createCertificate(certification, certDate, certExpiry)}>
                 Add Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseAdd}>
@@ -162,13 +177,12 @@ export default function Home() {
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={handleCloseModify}>
+            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => updateCertificate(modDefaultOption, certDate, certExpiry)}>
                 Modify Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseModify}>
                 Close
-            </Button>
-            </Modal.Footer>
+            </Button></Modal.Footer>
         </Modal>
 
         {/* MODAL FOR DELETING A CERTIFICATE */}

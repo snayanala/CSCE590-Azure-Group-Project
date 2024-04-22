@@ -11,6 +11,7 @@ public class ConsceaContext : DbContext
     public DbSet<Account> Accounts { get; set; }
     public DbSet<CertInfo> CertInfos { get; set; }
     public DbSet<CertArchive> CertArchives { get; set; }
+  
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,5 +31,7 @@ public class ConsceaContext : DbContext
 
         // primary key(s)
         modelBuilder.Entity<Account>().HasKey(x => x.Id);
+
+
     }
 }
