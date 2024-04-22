@@ -1,34 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import axios from "axios";
 import './Home.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Select from 'react-select';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-
-// Example of a data array that
-// you might receive from an API
-// data: Mock certificates employees have achieved
-const data = [
-    { certification: "AZ-900: A Guide to becoming a professional", id: "244322", certifcationDate: "06/24/2011", status:"Permanent", expiryDate:"12/31/2999"},
-    { certification: "AZ-1400", id: "243352", certifcationDate: "11/13/2023", status:"Ok", expiryDate:"11/13/2024"},
-    { certification: "AZ-2400", id: "345534", certifcationDate: "02/01/2024", status:"Ok", expiryDate:"02/01/2025"},
-]
-
-// certs: *improperly formatted* Mock list of all certificates
-const certs = [
-    { id: "23454", desc: "AZ-900: A Guide to becoming a professional" },
-    { id: "24532", desc: "AZ-1400" },
-    { id: "26421", desc: "AZ-2400" },
-]
-
-// Allows for certificates to be listed in a dropdown
-// TODO: May have to change format w/ real data
-const certOptions = certs.map((certInfo) => {
-    return {
-        value: certInfo.id,
-        label: certInfo.desc,
-    }
-})
 
 export default function Home() {
     // Used for displaying the 'Add New' modal
@@ -48,6 +24,12 @@ export default function Home() {
 
     // Used to load certification as default option for a specific certificate when 'Modify' is selected
     const [modDefaultOption, setModDefaultOption] = useState(0);
+
+    // Used to load in the initial Certificates for logged in user
+    const [userCertList, setUserCertList] = useState([]);
+
+    // Used to load in all certificates
+    const [certList, setCertList] = useState([]);
 
     // DO NOT TOUCH (unless adding or removing a state function)
     const handleCloseAdd = () => setShowAdd(false);         //
@@ -83,6 +65,58 @@ export default function Home() {
         // Add logic here to remove the certificate object with the ID `id` from the `data` array
     }
 
+    async function getCerts() {
+        await axios
+            .get("http://localhost:5000/CertInfo")
+            .then((response) => {
+                setCertList(response.data)
+            })
+            .catch((error) => console.log(error))
+    }
+
+    async function getUserCerts() {
+        await axios
+            .get("http://localhost:5000/api/CertArchive/1241")
+            .then((response) => {
+                setUserCertList(response.data)
+            })
+            .catch((error) => console.log(error))
+    }
+
+    const formatUCerts = () => {
+        let count = 0
+        console.log("INSIDE FORMATUCERTS")
+        userCertList.forEach(uCert => {
+            let tempCert = [...userCertList]
+            tempCert[count].certifiedDate = new Date(uCert.certifiedDate).toLocaleDateString()
+            if (tempCert[count].expiryDate === null) {
+                tempCert[count].expiryDate = "Never"
+            }
+            setUserCertList(tempCert)
+            console.log(userCertList[count].certifiedDate)
+            count++
+        });
+    }
+
+    // renders certification catalogue upon navigation to page
+    useEffect(() => {
+        getUserCerts()
+        getCerts()
+        console.log("EFFECT")
+        formatUCerts()
+    }, []);
+
+    // Allows for certificates to be listed in a dropdown
+    const certOptions = certList.map((certInfo) => {
+        return {
+            value: certInfo.Id,
+            label: certInfo.name,
+        }
+    })
+
+    console.log("OUTSIDE")
+    console.log(userCertList)
+
     return (
         <>
         <main>
@@ -96,11 +130,11 @@ export default function Home() {
                     <th>Expiry Date</th>
                 </tr>
                 {/* Maps data without need for modal */}
-                {data.map((val, key) => {
+                {userCertList.map((val, key) => {
                     return (
                         <tr key={key}>
-                            <td>{val.certification}</td>
-                            <td>{val.certifcationDate}</td>
+                            <td>{val.name}</td>
+                            <td>{val.certifiedDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
                             {/* Button to open modal to modify a specific certificate */}
