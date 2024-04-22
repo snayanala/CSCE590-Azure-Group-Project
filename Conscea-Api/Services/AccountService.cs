@@ -86,19 +86,21 @@ public class AccountService : IAccountService
         public int NextIdx {get;set;}
     }
 
-    public async Task<IEnumerable<AccountEntryDTO>?> GetAllAsync()
+    public async Task<IEnumerable<Account>?> GetAllAsync()
     {
-        Account[] accountDBSetSnapshot = await _ctx.Accounts.ToArrayAsync<Account>();
-        return accountDBSetSnapshot.Aggregate(
-            new AccEntDTOAccumulate() {
-                AccEnt  = new AccountEntryDTO[accountDBSetSnapshot.Length],
-                NextIdx = 0
-            }, 
-            (accumulate, next) => {
-                accumulate.AccEnt[accumulate.NextIdx++].DeriveFromAccount(next);
-                return accumulate;
-            },
-             accumulate => accumulate.AccEnt);
+        return await _ctx.Accounts.ToArrayAsync();
+        // Account[] accountDBSetSnapshot = await _ctx.Accounts.ToArrayAsync<Account>();
+        // return accountDBSetSnapshot.Aggregate(
+        //     new AccEntDTOAccumulate() {
+        //         AccEnt  = new AccountEntryDTO[accountDBSetSnapshot.Length],
+        //         NextIdx = 0
+        //     }, 
+        //     (accumulate, next) => {
+        //         accumulate.AccEnt[accumulate.NextIdx++].DeriveFromAccount(next);
+        //         return accumulate;
+        //     },
+        //      accumulate => accumulate.AccEnt);
+
 
     }
 

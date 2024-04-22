@@ -38,7 +38,9 @@ class Program {
 
         // Add services to the container.
         builder.Services.AddScoped<IAccountService, AccountService>();
-        
+        builder.Services.AddScoped<ICertInfoService, CertInfoService>();
+        builder.Services.AddScoped<ICertArchiveService, CertArchiveService>();
+
         builder.Services.AddControllers();
 
         

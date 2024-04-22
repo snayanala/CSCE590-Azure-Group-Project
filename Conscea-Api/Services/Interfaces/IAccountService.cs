@@ -22,7 +22,7 @@ public interface IAccountService {
     // public Task<AccountActionResult> Create(string username, string digestHexString); // creates user
     public Task<Tuple<AccountActionResult, int>> Login(string username, string digestHexString);
     public Task<bool> Logout(int accId);
-    public Task<IEnumerable<AccountEntryDTO>?> GetAllAsync(); // see all users in db
+    public Task<IEnumerable<Account>?> GetAllAsync(); // see all users in db
     public Task<bool> DeleteUser(int id); // Delete user
 }
 
