@@ -66,6 +66,15 @@ export default function Home() {
     const updateCertificate = (id, certDate, certExpiry) => {
         // Add logic here to update the certificate object in the `data` array with the ID `id`
         // using the values from the form elements
+
+        axios
+            .post("http://localhost:5000/api/CertArchive/UpdateDates", delId)
+            .then((res) => 
+                console.log(res),
+                getUserCerts(),
+                formatUCerts()
+            )
+            .catch((res) => console.log(res))
     }
 
     // Controller function to delete a certificate
@@ -112,14 +121,17 @@ export default function Home() {
             } else {
                 tempCert[count].expiryDate = new Date(uCert.expiryDate)
             }
-            if (tempCert[count].expiryDate < currentDate) {
-                tempCert[count].status = "Expired!"
-            } else if (tempCert[count].certifiedDate < currentDate) {
+            
+            if (tempCert[count].expiryDate === "Never" || (tempCert[count].certifiedDate < currentDate && tempCert[count].expiryDate > currentDate)) {
                 tempCert[count].status = "Certified"
+                if (tempCert[count].expiryDate !== "Never") {
+                    tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString()
+                }
+            } else {
+                tempCert[count].status = "Expired!"
             }
 
             tempCert[count].certifiedDate = tempCert[count].certifiedDate.toLocaleDateString()
-            tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString()
             setUserCertList(tempCert)
             console.log(userCertList[count].certifiedDate)
             count++
@@ -128,6 +140,7 @@ export default function Home() {
 
     // renders certification catalogue upon navigation to page
     useEffect(() => {
+        console.log("Effect!!")
         getUserCerts()
         getCerts()
         formatUCerts()
