@@ -2,16 +2,29 @@
 // PURPOSE: Display full catalogue of Certificates
 
 import './Certificates.css'
-
-// Example of a data array that
-// you might receive from an API
-const data = [
-    { certification: "AZ-900: A Guide to becoming a professional", expertise: "Fundamental", category:"Developer"},
-    { certification: "AZ-1400", expertise: "Professional", category:"Architect"},
-    { certification: "AZ-2400", expertise: "Professional", category:"Business"},
-]
+import axios from "axios";
+import { useEffect, useState } from 'react';
 
 export default function Certificates() {
+
+    const [certList, setCertList] = useState([]);
+
+    const getCerts = () => {
+        axios
+            .get("http://localhost:5000/CertInfo")
+            .then((response) => {
+                setCertList(response.data)
+            })
+            .catch((error) => console.log(error))
+    }
+
+    // renders certification catalogue upon navigation to page
+    useEffect(() => {
+        getCerts();
+    }, []);
+
+    console.log(certList)
+
     return (
         <body>
             <h1>All Certificates</h1>
@@ -23,11 +36,11 @@ export default function Certificates() {
                     <th>Category</th>
                 </tr>
                 {/* Maps the data without need for a loop */}
-                {data.map((val, key) => {
+                {certList.map((val, key) => {
                     return (
                         <tr key={key}>
-                            <td>{val.certification}</td>
-                            <td>{val.expertise}</td>
+                            <td>{val.name}</td>
+                            <td>{val.level}</td>
                             <td>{val.category}</td>
                         </tr>
                     )
