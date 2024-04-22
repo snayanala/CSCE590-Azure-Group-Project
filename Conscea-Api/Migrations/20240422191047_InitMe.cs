@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace ConsceaApi.Migrations
 {
     /// <inheritdoc />
-    public partial class InitCreate : Migration
+    public partial class InitMe : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -37,15 +37,15 @@ namespace ConsceaApi.Migrations
                 name: "CertArchive",
                 columns: table => new
                 {
-                    AccountId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    CertId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    CertifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    AccountId = table.Column<int>(type: "int", nullable: false),
+                    CertId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CertifiedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ExpiryDate = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_CertArchive", x => new { x.AccountId, x.CertId, x.CertifiedDate });
+                    table.PrimaryKey("PK_CertArchive", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
