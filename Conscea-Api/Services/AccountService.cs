@@ -76,6 +76,17 @@ public class AccountService : IAccountService
         
     }
 
+    public async Task<AccountEntryDTO> GetById(int id) {
+        Account? acc = await _ctx.Accounts.FindAsync(id);
+        if (acc is null) {
+            throw new KeyNotFoundException($"User with {id} not found.");
+        }
+        AccountEntryDTO ret = new AccountEntryDTO();
+        ret.DeriveFromAccount(acc);
+        return ret;
+
+    }
+
     // public async Task<IEnumerable<Account>?> GetAll() {
     //     IEnumerable<AccountEntryDTO> ret = await Task.Run(() => _ctx.Accounts.Select( user =>
     //         new AccountEntryDTO {Id = user.Id, username = user.Username}));
@@ -86,20 +97,21 @@ public class AccountService : IAccountService
         public int NextIdx {get;set;}
     }
 
-    public async Task<IEnumerable<Account>?> GetAllAsync()
+    public async Task<IEnumerable<AccountEntryDTO>?> GetAllAsync()
     {
-        return await _ctx.Accounts.ToArrayAsync();
-        // Account[] accountDBSetSnapshot = await _ctx.Accounts.ToArrayAsync<Account>();
-        // return accountDBSetSnapshot.Aggregate(
-        //     new AccEntDTOAccumulate() {
-        //         AccEnt  = new AccountEntryDTO[accountDBSetSnapshot.Length],
-        //         NextIdx = 0
-        //     }, 
-        //     (accumulate, next) => {
-        //         accumulate.AccEnt[accumulate.NextIdx++].DeriveFromAccount(next);
-        //         return accumulate;
-        //     },
-        //      accumulate => accumulate.AccEnt);
+        //return await _ctx.Accounts.ToArrayAsync();
+        Account[] accountDBSetSnapshot = await _ctx.Accounts.ToArrayAsync<Account>();
+        return accountDBSetSnapshot.Aggregate(
+            new AccEntDTOAccumulate() {
+                AccEnt  = new AccountEntryDTO[accountDBSetSnapshot.Length],
+                NextIdx = 0
+            }, 
+            (accumulate, next) => {
+                AccountEntryDTO refr = accumulate.AccEnt[accumulate.NextIdx++] = new AccountEntryDTO();
+                refr.DeriveFromAccount(next);
+                return accumulate;
+            },
+             accumulate => accumulate.AccEnt);
 
 
     }

@@ -21,6 +21,16 @@ public class AccountController : ControllerBase {
         return username is null ? NotFound() : Ok(username);
     }
 
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetInfo(int id) {
+        try {
+            return Ok(await _accountService.GetById(id));
+        } catch (KeyNotFoundException e) {
+            return NotFound(e.Message);
+        } 
+
+    }
+
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {
         Tuple<AccountActionResult, int> outcome = await _accountService.Login(username, hexHash);

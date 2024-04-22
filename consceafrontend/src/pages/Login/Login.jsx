@@ -32,25 +32,29 @@ export default function Login() {
     formData.append("password", password)
     // TODO: Delete this, and handle logic below for checking login credentials
     // HOWEVER: May still need to use navigate("/App") at some point. unsure
-    return navigate("/App")
   
     axios
-      .post('http://localhost:5000/Account/Login?username='.concat(username), password)
+      .post('http://localhost:5000/Account/Login?username='.concat(username), password, {
+        headers: {
+        'content-type': 'application/json'
+        }
+      })
       .then((res) => {
         if (res.status === 200) {
           console.log(res)
-          UserConstants.setLocalStorage("userId", res.data.id)
-          UserConstants.setLocalStorage("firstName", res.data.firstName)
-          UserConstants.setLocalStorage("lastName", res.data.lastName)
-
+          UserConstants.setLocalStorage("userId", res.data)
+          //UserConstants.setLocalStorage("firstName", res.data.firstName)
+          //UserConstants.setLocalStorage("lastName", res.data.lastName)
           console.log(UserConstants.getLocalStorage("userId", ""))
 
           return navigate("/App")
 
         } else {
-          alert(
-            "Invalid Username or Password."
-          )
+          console.log(res.data)
+          //alert(
+            //"Invalid Username or Password."
+          //)
+          alert(res.data)
         }
       })
       .catch((err) => {
@@ -59,6 +63,7 @@ export default function Login() {
           "Invalid Username or Password."
         )
       })
+    return navigate("/App")
   }
 
 
