@@ -4,7 +4,6 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Select from 'react-select';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-import { addCertificate, updateCertificate, deleteCertificate } from '.services/apiService';
 
 // Example of a data array that
 // you might receive from an API
