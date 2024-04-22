@@ -22,6 +22,9 @@ export default function Home() {
     // Used to load expiry date for a specific certificate when 'Modify' is selected
     const [modExpiry, setModExpiry]  = useState(new Date().toLocaleDateString());
 
+    // Used to load certId for deletion modal
+    const [delId, setDelId] = useState();
+
     // Used to load certification as default option for a specific certificate when 'Modify' is selected
     const [modDefaultOption, setModDefaultOption] = useState(0);
 
@@ -48,6 +51,11 @@ export default function Home() {
         handleShowModify()
      }
 
+    const delHandler = (id) => {
+        setDelId(id)
+        handleShowDelete()
+    }
+
     // Controller function to create a new certificate
     const createCertificate = (certification, certDate, certExpiry) => {
         // Add logic here to create a new certificate object using the values from the form elements
@@ -61,8 +69,13 @@ export default function Home() {
     }
 
     // Controller function to delete a certificate
-    const deleteCertificate = (id) => {
+    const deleteCertificate = (fromFormItem) => {
         // Add logic here to remove the certificate object with the ID `id` from the `data` array
+
+        axios
+            .post("http://localhost:5000/api/CertArchive/AddCertification", delId)
+            .then((res) => console.log(res))
+            .catch((res) => console.log(res))
     }
 
     async function getCerts() {
@@ -75,23 +88,38 @@ export default function Home() {
     }
 
     async function getUserCerts() {
-        await axios
-            .get("http://localhost:5000/api/CertArchive/1241")
-            .then((response) => {
-                setUserCertList(response.data)
-            })
-            .catch((error) => console.log(error))
+        if (userCertList.length === 0) {
+            await axios
+                .get("http://localhost:5000/api/CertArchive/1241")
+                .then((response) => {
+                    setUserCertList(response.data)
+                })
+                .catch((error) => console.log(error))
+        }
     }
 
-    const formatUCerts = () => {
+    async function formatUCerts() {
         let count = 0
+        const currentDate = Date.now()
         console.log("INSIDE FORMATUCERTS")
         userCertList.forEach(uCert => {
+            // TODO: Fix displaying date as string AND fix status correction
             let tempCert = [...userCertList]
-            tempCert[count].certifiedDate = new Date(uCert.certifiedDate).toLocaleDateString()
-            if (tempCert[count].expiryDate === null) {
+            tempCert[count].certifiedDate = new Date(uCert.certifiedDate)
+
+            if (tempCert[count].expiryDate === null || tempCert[count].expiryDate === "Never") {
                 tempCert[count].expiryDate = "Never"
+            } else {
+                tempCert[count].expiryDate = new Date(uCert.expiryDate)
             }
+            if (tempCert[count].expiryDate < currentDate) {
+                tempCert[count].status = "Expired!"
+            } else if (tempCert[count].certifiedDate < currentDate) {
+                tempCert[count].status = "Certified"
+            }
+
+            tempCert[count].certifiedDate = tempCert[count].certifiedDate.toLocaleDateString()
+            tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString()
             setUserCertList(tempCert)
             console.log(userCertList[count].certifiedDate)
             count++
@@ -102,7 +130,6 @@ export default function Home() {
     useEffect(() => {
         getUserCerts()
         getCerts()
-        console.log("EFFECT")
         formatUCerts()
     }, []);
 
@@ -114,8 +141,8 @@ export default function Home() {
         }
     })
 
-    console.log("OUTSIDE")
-    console.log(userCertList)
+    // console.log("OUTSIDE")
+    // console.log(userCertList)
 
     return (
         <>
@@ -133,14 +160,14 @@ export default function Home() {
                 {userCertList.map((val, key) => {
                     return (
                         <tr key={key}>
-                            <td>{val.name}</td>
+                            <td>{val.certId}</td>
                             <td>{val.certifiedDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
                             {/* Button to open modal to modify a specific certificate */}
-                            <td className="btns"><button onClick={() => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
+                            <td className="btns"><button onClick={() => modHandler(val.certifiedDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
                             {/* Button to open modal to delete a specific certificate */}
-                            <td className="btns"><button onClick={() => handleShowDelete()} className="certCRUD">Delete</button></td>
+                            <td className="btns"><button onClick={() => delHandler(key)} className="certCRUD">Delete</button></td>
                         </tr>
                     )
                 })}
@@ -168,10 +195,6 @@ export default function Home() {
                     <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
                         <input type="date" id="certDate"></input>
-                    </div>
-                    <div className="formSegment">
-                        <label for="certExpiry"> Expiry Date </label>
-                        <input type="date" id="certExpiry"></input>
                     </div>
                 </div>
             </form>
@@ -201,10 +224,6 @@ export default function Home() {
                     <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
                         <input type="date" id="certDate" value={modDate} onChange={e => setModDate(e.target.value)}></input>
-                    </div>
-                    <div className="formSegment">
-                        <label for="certExpiry"> Expiry Date </label>
-                        <input type="date" id="certExpiry" value={modExpiry} onChange={e => setModExpiry(e.target.value)}></input>
                     </div>
                 </div>
             </form>
