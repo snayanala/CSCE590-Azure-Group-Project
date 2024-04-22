@@ -2,14 +2,21 @@ using Microsoft.AspNetCore.Mvc;
 using Azure.Messaging.ServiceBus;
 using Newtonsoft.Json;
 using Microsoft.Extensions.Logging;
+using System.ComponentModel.DataAnnotations;
 using System.Threading.Tasks;
 
 namespace Conscea_Api.Controllers
 {
-    public class EmailMessage {
-        public required string Email { get; set; }
-        public required string Subject { get; set; }
-        public required string Body { get; set; }
+    public class EmailMessage
+    {
+        [Required(ErrorMessage = "Email is required")]
+        public string Email { get; set; }
+
+        [Required(ErrorMessage = "Subject is required")]
+        public string Subject { get; set; }
+
+        [Required(ErrorMessage = "Body is required")]
+        public string Body { get; set; }
     }
 
     [ApiController]
@@ -29,11 +36,24 @@ namespace Conscea_Api.Controllers
         [HttpPost]
         public async Task<ActionResult<EmailMessage>> SendEmail(EmailMessage email)
         {
-            var sender = _client.CreateSender("emails");
-            var message = JsonConvert.SerializeObject(email);
-            var serviceBusMessage = new ServiceBusMessage(message);
-            await sender.SendMessageAsync(serviceBusMessage);
-            return email;
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            try
+            {
+                var sender = _client.CreateSender("GroupprojectTeam2");
+                var message = JsonConvert.SerializeObject(email);
+                var serviceBusMessage = new ServiceBusMessage(message);
+                await sender.SendMessageAsync(serviceBusMessage);
+                return Ok(email);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending email");
+                return StatusCode(500, "Error sending email");
+            }
         }
     }
 }
