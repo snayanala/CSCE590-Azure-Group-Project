@@ -4,7 +4,6 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Select from 'react-select';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-import { addCertificate, updateCertificate, deleteCertificate } from '.services/apiService';
 
 // Example of a data array that
 // you might receive from an API
@@ -101,13 +100,13 @@ export default function Home() {
                     return (
                         <tr key={key}>
                             <td>{val.certification}</td>
-<td>{val.certifcationDate}</td>
+                            <td>{val.certifcationDate}</td>
                             <td>{val.status}</td>
                             <td>{val.expiryDate}</td>
                             {/* Button to open modal to modify a specific certificate */}
                             <td className="btns"><button onClick={() => modHandler(val.certifcationDate, val.expiryDate, key)} className="certCRUD">Modify</button></td>
                             {/* Button to open modal to delete a specific certificate */}
-                            <td className="btns"><button onClick={() => deleteCertificate(val.id)} className="certCRUD">Delete</button></td>
+                            <td className="btns"><button onClick={() => handleShowDelete()} className="certCRUD">Delete</button></td>
                         </tr>
                     )
                 })}
@@ -144,7 +143,7 @@ export default function Home() {
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => createCertificate(certification, certDate, certExpiry)}>
+            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => createCertificate()}>
                 Add Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseAdd}>
@@ -177,7 +176,7 @@ export default function Home() {
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => updateCertificate(modDefaultOption, certDate, certExpiry)}>
+            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => updateCertificate()}>
                 Modify Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseModify}>
@@ -200,7 +199,7 @@ export default function Home() {
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="delbtn" type="submit" id="delete_cert" onClick={handleCloseDelete}>
+            <Button className="delbtn" type="submit" id="delete_cert" onClick={() => deleteCertificate()}>
                 Delete Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseDelete}>
