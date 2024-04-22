@@ -21,7 +21,6 @@ export default function Profile() {
         "grade": "A",
         "role": "lorem ipsum",
         "isOnline": false
-
     });
     const navigate = useNavigate();
     const userId = UserConstants.getLocalStorage("userId", "")
@@ -42,9 +41,7 @@ export default function Profile() {
             setData(rsp.data);
 
         });
-    
-    console.log(data);
-
+ 
     return (
         <body>
                 <h1>Profile</h1>
