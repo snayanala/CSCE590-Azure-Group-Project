@@ -28,8 +28,10 @@ public class AccountController : ControllerBase {
         } catch (KeyNotFoundException e) {
             return NotFound(e.Message);
         } 
-
     }
+
+    [HttpPost("")]
+    public async Task<IActionResult> ChangePassword(string username, [Required] [FromBody] string hexHash) {}
 
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {
