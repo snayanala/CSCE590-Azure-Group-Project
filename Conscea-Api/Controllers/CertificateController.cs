@@ -3,6 +3,7 @@ using Conscea_Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
+using System.Formats.Asn1;
 using System.Threading.Tasks;
 
 namespace Conscea_Api.Controllers
@@ -35,10 +36,18 @@ namespace Conscea_Api.Controllers
 
         // DELETE: /certinfo/{id}
         [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteCertification(Guid id)
+        public async Task<ActionResult> DeleteCertification(string id)
         {
             await _certInfoService.DeleteCertification(id);
             return Ok();
         }
+
+        // PUT: /certinfo/{id}
+        // [HttpPut("{id}")]
+        // public async Task<ActionResult> EditCertification(string certId) 
+        // {
+            // await _c
+// 
+        // }
     }
 }

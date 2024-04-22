@@ -45,14 +45,23 @@ public class CertInfoService : ICertInfoService
         return;
     }
 
-    public async Task DeleteCertification(Guid id)
+    public async Task<CertInfo> GetCertification(string certId) 
     {
-        
-        CertInfo? certificate = _ctx.CertInfos.Find(id);
-        if (certificate is null) {
-            throw new KeyNotFoundException($"{id} not found.");
+        CertInfo? cert = await _ctx.CertInfos.FindAsync(certId);
+        if (cert is null) 
+        {
+            throw new KeyNotFoundException($"{certId} not found.");
         }
-        _ctx.CertInfos.Remove(certificate);
+        return cert;
+
+    }
+
+    
+    public async Task DeleteCertification(string certId)
+    {
+        // Throws automatically. No need to alleop the thrown exception from above.
+        CertInfo? cert = await GetCertification(certId);
+        _ctx.CertInfos.Remove(cert);
         await _ctx.SaveChangesAsync();
 
     }
