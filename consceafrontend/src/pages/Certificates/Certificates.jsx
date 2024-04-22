@@ -4,13 +4,6 @@
 import './Certificates.css'
 import axios from "axios";
 import { useEffect, useState } from 'react';
-// Example of a data array that
-// you might receive from an API
-const data = [
-    { certification: "AZ-900: A Guide to becoming a professional", expertise: "Fundamental", category:"Developer"},
-    { certification: "AZ-1400", expertise: "Professional", category:"Architect"},
-    { certification: "AZ-2400", expertise: "Professional", category:"Business"},
-]
 
 export default function Certificates() {
 
@@ -18,7 +11,7 @@ export default function Certificates() {
 
     const getCerts = () => {
         axios
-            .get("http://localhost:5000/api/CertInfo")
+            .get("http://localhost:5000/CertInfo")
             .then((response) => {
                 setCertList(response.data)
             })
@@ -46,8 +39,8 @@ export default function Certificates() {
                 {certList.map((val, key) => {
                     return (
                         <tr key={key}>
-                            <td>{val.certification}</td>
-                            <td>{val.expertise}</td>
+                            <td>{val.name}</td>
+                            <td>{val.level}</td>
                             <td>{val.category}</td>
                         </tr>
                     )
