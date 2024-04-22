@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ConsceaApi.Migrations
 {
     [DbContext(typeof(ConsceaContext))]
-    [Migration("20240418215842_CAPKChange")]
-    partial class CAPKChange
+    [Migration("20240422191047_InitMe")]
+    partial class InitMe
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -91,8 +91,8 @@ namespace ConsceaApi.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<int>("AccountId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CertId")
                         .IsRequired()
