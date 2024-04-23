@@ -87,9 +87,8 @@ export default function Home() {
     const updateCertificate = (id, certDate, certExpiry) => {
         // Add logic here to update the certificate object in the `data` array with the ID `id`
         // using the values from the form elements
-
         axios
-            .put(`https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertfiedDate=${modDate}`)
+            .put(`https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertifiedDate=${modDate}`)
             .then((res) => {
                 console.log(res);
                 if (res.status!=200) {
