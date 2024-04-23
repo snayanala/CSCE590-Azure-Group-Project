@@ -30,9 +30,23 @@ public class AccountController : ControllerBase {
         } 
     }
 
+    [HttpPost("Change/{id}")]
+    public async Task<IActionResult> ChangeDemoUserStats(int id,[Required] [FromBody]AccountChangeDTO changes) {
+        {
+            var outcome = await _accountService.Login("user-admin", changes.AdminPassword);
+            if (0>outcome.Item1) {
+                return BadRequest("Failed to validate admin credentials.");
+            }
+            await _accountService.Logout(outcome.Item2);
+        }
+        await _accountService.UpdateUser(id, changes.Email, changes.NewPass);
+        return Ok();
+    }
+
     [HttpPost("ChangePass")]
     public async Task<IActionResult> ChangePassword([Required] [FromBody] NewPassDTO body) {
         var outcome = await _accountService.Login(body.Username, body.OldPassword);
+        
         if (0 > outcome.Item1) {
             return outcome.Item1 switch {
                 AccountActionResult.USERNAME_DNE => NotFound("User with given username does not exist."),
@@ -41,6 +55,7 @@ public class AccountController : ControllerBase {
                 _ => BadRequest("Undefined state."),
             };
         }
+        await _accountService.Logout(outcome.Item2);
 
         var outcome2 = await _accountService.ChangePassword(body.Username, body.NewPassword);
         if (0 > outcome2) {

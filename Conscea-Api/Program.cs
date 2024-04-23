@@ -3,6 +3,7 @@ using Conscea_Api.Services;
 using Conscea_Api.Services.Interfaces;
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Azure;
 
 namespace Conscea_Api;
     
@@ -36,7 +37,17 @@ class Program {
 
         builder.Services.AddDbContext<ConsceaContext>((
             opts => opts.UseSqlServer(builder.Configuration.GetConnectionString("ConsceaDB"))));
+        
 
+        {
+            string? cstr = builder.Configuration.GetConnectionString("ServiceBus");
+            if (cstr is null)
+                throw new Exception("Service Bus Connection String not added yet.");
+            builder.Services.AddAzureClients(
+                builder => builder.AddServiceBusClient(cstr));
+        }
+
+        builder.Services.AddLogging();
         // Add services to the container.
         builder.Services.AddScoped<IAccountService, AccountService>();
         builder.Services.AddScoped<ICertInfoService, CertInfoService>();
@@ -61,11 +72,13 @@ class Program {
         {
             // (...*): and then choose correct policy based on what app.Environment.IsDevelopment() returns later
             app.UseCors(ConsceaAllowAnyOrigins);
-
             app.UseSwagger();
             app.UseSwaggerUI();
+
         } else {
             app.UseCors(ConsceaAllowSpecificOrigins);
+            app.UseSwagger();
+            app.UseSwaggerUI();
         }
     
         app.UseHttpsRedirection();

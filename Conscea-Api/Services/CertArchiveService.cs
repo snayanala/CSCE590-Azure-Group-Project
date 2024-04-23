@@ -6,6 +6,7 @@
 using System.Numerics;
 using System.Reflection.Metadata;
 using System.Security.AccessControl;
+using Azure.Messaging.ServiceBus;
 using Conscea_Api.Data;
 using Conscea_Api.Models;
 using Conscea_Api.Models.DTOs;
@@ -13,6 +14,7 @@ using Conscea_Api.Services.Exceptions;
 using Conscea_Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
+using Newtonsoft.Json;
 
 namespace Conscea_Api.Services;
 
@@ -21,14 +23,25 @@ public class CertArchiveService : ICertArchiveService
 
     private readonly ConsceaContext _ctx;
 
-    public CertArchiveService(ConsceaContext ctx) { _ctx = ctx; }
+    private readonly ILogger<EmailMessageDTO> _logger;
+    private readonly ServiceBusClient _client;
+
+    public CertArchiveService(ConsceaContext ctx, ServiceBusClient client, ILogger<EmailMessageDTO> logger) { 
+        _ctx = ctx;
+        _client = client;
+        _logger = logger;
+
+    }
 
     public async Task AddCertification(int userId, string certId, DateTime certDate)
     {
         CertInfo? my_cert = await _ctx.CertInfos.Where(s=>s.Id==certId).Select(s=>s).FirstOrDefaultAsync();
         if (my_cert is null)
-            throw new KeyNotFoundException($"Certificate archive entry with certificate ID, \"{certId}\" not found in database.");
-        var my_item = _ctx.CertInfos.Find(certId);
+            throw new KeyNotFoundException($"Certificate with ID, \"{certId}\" not found in database.");
+        Account? acc = await _ctx.Accounts.FindAsync(userId);
+        if (acc is null)
+            throw new KeyNotFoundException($"User with ID, \"{userId}\" not found in database.");
+
         CertArchive cert = new CertArchive {
             Id = Guid.NewGuid(),
             CertId = certId,
@@ -36,6 +49,26 @@ public class CertArchiveService : ICertArchiveService
             CertifiedDate = certDate,
             ExpiryDate = certDate.AddDays(360)
         };
+        try
+        {
+            
+            EmailMessageDTO email = new() {
+                Emailid = acc.Username,
+                Subject = "[Conscea-Reazured] New Certificate Earned",
+                Body = $"Congratulations! Your certification for {my_cert.Name} has been officially added to the database!"
+
+            };
+            
+            var sender = _client.CreateSender("emailnotifications");
+            var message = JsonConvert.SerializeObject(email);
+            var serviceBusMessage = new ServiceBusMessage(message);
+            await sender.SendMessageAsync(serviceBusMessage);
+            await sender.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error sending email");
+        }
 
         _ctx.CertArchives.Add(cert);
         _ctx.SaveChanges();
@@ -49,7 +82,10 @@ public class CertArchiveService : ICertArchiveService
         if (my_cert is null)
             throw new KeyNotFoundException($"Certificate archive entry with certificate ID, \"{certId}\" not found in database.");
 
-        var my_item = await _ctx.CertInfos.FindAsync(certId);
+        Account? acc = await _ctx.Accounts.FindAsync(userId);
+        if (acc is null)
+            throw new KeyNotFoundException($"User with ID, \"{userId}\" not found in database.");
+        
         CertArchive cert = new CertArchive {
             Id = Guid.NewGuid(),
             CertId = certId,
@@ -57,6 +93,26 @@ public class CertArchiveService : ICertArchiveService
             CertifiedDate = certDate,
             ExpiryDate = expDate,
         };
+
+        try
+        {
+            
+            EmailMessageDTO email = new() {
+                Emailid = acc.Email,
+                Subject = "Conscea-Reazured New Certificate Acknowledged",
+                Body = $"Congratulations! Your certification for {my_cert.Id} has been officially added to the database!"
+            };
+            
+            var sender = _client.CreateSender("emailnotifications");
+            var message = JsonConvert.SerializeObject(email);
+            var serviceBusMessage = new ServiceBusMessage(message);
+            await sender.SendMessageAsync(serviceBusMessage);
+            await sender.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error sending email");
+        }
 
         _ctx.CertArchives.Add(cert);
         await _ctx.SaveChangesAsync();
@@ -224,6 +280,7 @@ public class CertArchiveService : ICertArchiveService
         // var cert = await _ctx.CertArchives
         //                     .FirstOrDefaultAsync(c => c.CertId == certId && c.AccountId == userId);
         var cert = _ctx.CertArchives.Find(Id);
+
     
         // Check if the certification was actually found
         if (cert == null)
@@ -236,6 +293,35 @@ public class CertArchiveService : ICertArchiveService
         cert.CertifiedDate = certDate;
         if (expDate == null)
             cert.ExpiryDate = certDate.AddDays(360); // assume it lasts for a year
+
+        Account? acc = await _ctx.Accounts.FindAsync(cert.AccountId);
+
+        if (acc is null) {
+            throw new KeyNotFoundException($"Cert archive entry {Id} references a user Id, {cert.AccountId}, not found in DB");
+        }
+
+        try
+        {
+            
+            EmailMessageDTO email = new() {
+                Emailid = acc.Email,
+                Subject = "Conscea-Reazured: Certification Modified",
+                Body = $"Alert! Your certification for the {cert.CertId} has been modified! Check your Conscea-Reazured account for updated certification dates!"
+            };
+            
+            var sender = _client.CreateSender("emailnotifications");
+            var message = JsonConvert.SerializeObject(email);
+            var serviceBusMessage = new ServiceBusMessage(message);
+            await sender.SendMessageAsync(serviceBusMessage);
+            await sender.CloseAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error sending email");
+        }
+
+        
+        
         
 
         // Save changes to the database

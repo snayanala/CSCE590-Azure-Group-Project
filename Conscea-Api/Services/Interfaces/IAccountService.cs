@@ -26,6 +26,8 @@ public interface IAccountService {
     public Task<bool> DeleteUser(int id); // Delete user
     public Task<AccountEntryDTO> GetById(int id);
     public Task<AccountActionResult> ChangePassword(string username, string newPassHex);
+    // For internal use only
+    public Task UpdateUser(int id, string newEmail, string newPass);
 }
 
 public enum AccountActionResult {

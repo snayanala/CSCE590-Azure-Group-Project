@@ -3,6 +3,7 @@
 
 using System.Collections;
 using System.Collections.Immutable;
+using System.Drawing;
 using Conscea_Api.Data;
 using Conscea_Api.Models;
 using Conscea_Api.Models.DTOs;
@@ -143,6 +144,25 @@ public class AccountService : IAccountService
         return true;
 
     }
+
+    public async Task UpdateUser(int id, string newEmail, string newPass) {
+        Account? user = await _ctx.Accounts.FindAsync(id);
+        if (user is null) 
+            throw new KeyNotFoundException($"User ID {id} DNE.");
+        byte[]? digest = SHA256DigestBytesFromHex(newPass);
+        if (digest is null) {
+            throw new Exception("Failed to parse sha");
+        }
+        user.Email = newEmail;
+        user.ShaDigest = digest;
+
+        await _ctx.SaveChangesAsync();
+
+
+
+    }
+
+
 
 
 

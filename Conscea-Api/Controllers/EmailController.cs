@@ -9,14 +9,17 @@ namespace Conscea_Api.Controllers
 {
     public class EmailMessage
     {
+        [Required(ErrorMessage = "Body is required")]
+        public string Body { get; set; }
         [Required(ErrorMessage = "Email is required")]
-        public string Email { get; set; }
+
+        public string Emailid { get; set; }
 
         [Required(ErrorMessage = "Subject is required")]
         public string Subject { get; set; }
 
-        [Required(ErrorMessage = "Body is required")]
-        public string Body { get; set; }
+        
+        
     }
 
     [ApiController]
@@ -43,10 +46,11 @@ namespace Conscea_Api.Controllers
 
             try
             {
-                var sender = _client.CreateSender("GroupprojectTeam2");
+                var sender = _client.CreateSender("emailnotifications");
                 var message = JsonConvert.SerializeObject(email);
                 var serviceBusMessage = new ServiceBusMessage(message);
                 await sender.SendMessageAsync(serviceBusMessage);
+                await sender.CloseAsync();
                 return Ok(email);
             }
             catch (Exception ex)
