@@ -7,6 +7,8 @@ import { DataGrid, GridToolbarContainer, GridCsvExportMenuItem } from '@mui/x-da
 import Select from 'react-select'
 import stringToDate from '../../Components/StringToDate';
 
+
+
 export default class Dashboard extends Component {
 
     // can't say I 100% understand the logic but its the constructor for when this page is initially loaded
@@ -30,7 +32,7 @@ export default class Dashboard extends Component {
         // Sets default states for all 'state' variables (meaning they are reactive)
         this.state = { year:2024, adoptionRate:0, data: [], certOptions: {value: '*', label: 'All'} };
 
-        axios.get('http://localhost:5000/CertInfo').then((rsp) => {
+        axios.get('https://conscea-backend.azurewebsites.net/CertInfo').then((rsp) => {
           if (rsp.status!=200) {
             console.log(rsp)
             return;
@@ -101,6 +103,10 @@ export default class Dashboard extends Component {
         let numerator = 0
         let denominator = 0
         tempRows.forEach(e => {
+            if (e.certDate === null) {
+                denominator++;
+                return;
+            }
             if (e.certDate.substr(e.certDate.length - 4) === this.state.year.toString()) {
                 numerator++
             }
@@ -119,14 +125,24 @@ export default class Dashboard extends Component {
         if (this.state.selectedOption === this.state.certOptions[0]) {
             this.state.data.forEach(e => {
                 // changes certification date string to Date object for manipulation
-//                var cDate = new Date(stringToDate(e.certDate, "mm/dd/yyyy", "/"))
-                var cDate = new Date(stringToDate(e.certDate, "yyyy-mm-dd", "-"));
+
+                // changes certification date string to Date object for manipulation
+                var cDate = e.certDate == null ? null : new Date(stringToDate(e.certDate, "yyyy-mm-dd", "-"))
+
                 // Decides status of this employee/cert combo
-                if (cDate.getFullYear() == this.state.year) {
+                if (cDate == null) {
+                    status = "No certification"
+                } else if (cDate.getFullYear() == this.state.year) {
                     status = "Certified"
                 } else {
                     status = "Did not certify"
                 }
+/*                // Decides status of this employee/cert combo
+                if (cDate.getFullYear() == this.state.year) {
+                    status = "Certified"
+                } else {
+                    status = "Did not certify"
+                }*/
                 // prep data for datagrid
                 finalRows.push({
                     id: count,
@@ -141,9 +157,9 @@ export default class Dashboard extends Component {
                     certName: e.certificationName,
                     status: status,
                     // Gets neatly formatted string version of certification date object
-                    certDate: cDate.toLocaleDateString("en-US"),
+                    certDate: cDate == null ? "N/A" : cDate.toLocaleDateString("en-US"),
                     // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
-                    expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
+                    expDate: cDate == null ? "N/A" : new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US")
                 })
                 
                 count++
@@ -155,10 +171,12 @@ export default class Dashboard extends Component {
                 if (e.certification === this.state.selectedOption.value) {
 
                     // changes certification date string to Date object for manipulation
-                    var cDate = new Date(stringToDate(e.certDate, "yyyy-mm-dd", "-"))
+                    var cDate = e.certDate == null ? null : new Date(stringToDate(e.certDate, "yyyy-mm-dd", "-"))
 
                     // Decides status of this employee/cert combo
-                    if (cDate.getFullYear() == this.state.year) {
+                    if (cDate == null) {
+                        status = "No certification"
+                    } else if (cDate.getFullYear() == this.state.year) {
                         status = "Certified"
                     } else {
                         status = "Did not certify"
@@ -177,9 +195,9 @@ export default class Dashboard extends Component {
                         username: e.username,
                         certName: e.certificationName,
                         // Gets neatly formatted string version of certification date object
-                        certDate: cDate.toLocaleDateString("en-US"),
+                        certDate: cDate == null ? "N/A" : cDate.toLocaleDateString("en-US"),
                         // Gets date object a year after certification date, can be easily modified, then neatly formats it here \/
-                        expDate: new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US"),
+                        expDate: cDate === null ? "N/A" : new Date(cDate.getFullYear() + 1, cDate.getMonth(), cDate.getDate()).toLocaleDateString("en-US"),
                         status: status,
                     })
                 
@@ -297,7 +315,7 @@ export default class Dashboard extends Component {
         // Sets some states for page based on imported data
         await this.setState({ data: rawData, selectedOption: this.state.certOptions[0] })
         */
-        axios.get('http://localhost:5000/api/CertArchive/All').then(rsp => {
+        axios.get('https://conscea-backend.azurewebsites.net/api/CertArchive/All').then(rsp => {
           if (rsp.status!=200) {
             this.setState({data:[], selectedOption: this.state.certOptions[0]})
             return;

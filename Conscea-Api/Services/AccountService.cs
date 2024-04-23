@@ -76,6 +76,20 @@ public class AccountService : IAccountService
         
     }
 
+    public async Task<AccountActionResult> ChangePassword(string username, string newPassHex) {
+        Account? acc = await _ctx.Accounts.Where(s=>s.Username == username).Select(s=>s).FirstOrDefaultAsync();
+        if (acc is null)
+            return AccountActionResult.USERNAME_DNE;
+        
+        byte[]? messageDigest = SHA256DigestBytesFromHex(newPassHex);
+        if (messageDigest is null)
+            return AccountActionResult.INVALID_DIGEST;
+        
+        acc.ShaDigest = messageDigest;
+        await _ctx.SaveChangesAsync();
+        return AccountActionResult.OKAY;
+    }
+
     public async Task<AccountEntryDTO> GetById(int id) {
         Account? acc = await _ctx.Accounts.FindAsync(id);
         if (acc is null) {

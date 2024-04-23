@@ -5,10 +5,66 @@ import './Login.css'
 import axios from "axios";
 import UserConstants from "../../Components/UserConstants";
 import { useNavigate} from "react-router-dom";
+import React, { useState } from 'react';
+import { Modal, Button, Form } from 'react-bootstrap';
+
+
+
+
+
+
+
+
+
+
 
 export default function Login() {
   // Used to send this page to another page (Login -> Home)
   const navigate = useNavigate()
+
+
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [show, setShow] = useState(false);
+    
+  const handleClose = () => {
+    setOldPassword('');
+    setNewPassword('');
+    setShow(false);
+  }
+  const handleOldPasswordChange = (e) => {
+    setOldPassword(e.target.value);
+  };
+
+  const handleNewPasswordChange = (e) => {
+    setNewPassword(e.target.value);
+  };
+
+  const handleSubmit = async () => {
+    // Handle submission of old and new passwords
+    const username = document.getElementById("username").value;
+    const oPass = await passToSHA256Hex(oldPassword);
+    const nPass = await passToSHA256Hex(newPassword);
+    console.log('Username: ', username);
+    console.log("Old Password:", oldPassword);
+    console.log("New Password:", newPassword);
+    axios.post("https://conscea-backend.azurewebsites.net/Account/ChangePass", {
+        username: username,
+        oldPassword: oPass,
+        newPassword: nPass
+    }).then((rsp) => {
+        // Close the modal
+        handleClose();
+        alert(rsp.data);
+    })
+
+
+
+
+  };
+
+
+
   
   // handles customer login
   async function LoginUser() {
@@ -33,8 +89,8 @@ export default function Login() {
     // TODO: Delete this, and handle logic below for checking login credentials
     // HOWEVER: May still need to use navigate("/App") at some point. unsure
   
-    axios
-      .post('http://localhost:5000/Account/Login?username='.concat(username), password, {
+    return await axios
+      .post('https://conscea-backend.azurewebsites.net/Account/Login?username='.concat(username), password, {
         headers: {
         'content-type': 'application/json'
         }
@@ -46,24 +102,22 @@ export default function Login() {
           //UserConstants.setLocalStorage("firstName", res.data.firstName)
           //UserConstants.setLocalStorage("lastName", res.data.lastName)
           console.log(UserConstants.getLocalStorage("userId", ""))
-
           return navigate("/App")
 
         } else {
-          console.log(res.data)
-          //alert(
-            //"Invalid Username or Password."
-          //)
-          alert(res.data)
+            console.log(res.data)
+            //alert(
+                //"Invalid Username or Password."
+              //)
+            alert(res.data);
+            return navigate("/");
+          
         }
       })
       .catch((err) => {
         console.log(err)
-        alert(
-          "Invalid Username or Password."
-        )
+        alert(err.response.data)
       })
-    return navigate("/App")
   }
 
 
@@ -123,8 +177,41 @@ export default function Login() {
               Login
             </button>
         </form>
+        <Modal show={show} onHide={handleClose}>
+            <Modal.Header closeButton>
+                <Modal.Title>Change Password</Modal.Title>
+              </Modal.Header>
+              <Modal.Body>
+                <Form>
+                  <Form.Group controlId="oldPassword">
+                    <Form.Label>Old Password</Form.Label>
+                    <Form.Control
+                        type="password"
+                        value={oldPassword}
+                        onChange={handleOldPasswordChange}
+                    />
+                </Form.Group>
+                    <Form.Group controlId="newPassword">
+                        <Form.Label>New Password</Form.Label>
+                        <Form.Control
+                            type="password"
+                            value={newPassword}
+                            onChange={handleNewPasswordChange}
+                        />
+                    </Form.Group>
+                </Form>
+            </Modal.Body>
+            <Modal.Footer>
+                <Button variant="secondary" onClick={handleClose}>
+                    Close
+                </Button>
+                <Button variant="primary" onClick={handleSubmit}>
+                    Submit
+                </Button>
+            </Modal.Footer>
+        </Modal>
         
-        <button className="logins">
+        <button className="logins" onClick={()=> {setShow(true);}}>
           Forgot Password?
         </button>
       </div>

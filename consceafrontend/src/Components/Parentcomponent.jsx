@@ -5,7 +5,7 @@ function ParentComponent() {
   /*
     console.log(API_URL='http://localhost:3000/App');
    */
-    console.log(API_URL='http://localhost:5000');
+    console.log(API_URL='https://conscea-backend.azurewebsites.net');
   const [certificates, setCertificates] = useState([]);
 
   // Function to handle adding a new certificate

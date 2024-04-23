@@ -8,7 +8,7 @@ const Sieve = ( ) => {
     const [limit, setLimit] = useState([])
 
     useEffect(() => {
-        axios.get('http://localhost:5000/TrafficTesting/Sieve?limit=200')
+        axios.get('https://conscea-backend.azurewebsites.net/TrafficTesting/Sieve?limit=200')
             .then(response => { console.log(response.data); setLimit(response.data); })
             .catch(error => console.error('Error fetching users:', error))
     }, [])

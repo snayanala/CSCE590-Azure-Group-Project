@@ -5,6 +5,8 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import Select from 'react-select';
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
+import UserConstants from '../../Components/UserConstants';
+import stringToDate from '../../Components/StringToDate';
 
 export default function Home() {
     // Used for displaying the 'Add New' modal
@@ -24,6 +26,9 @@ export default function Home() {
 
     // Used to load certId for deletion modal
     const [delId, setDelId] = useState();
+    
+    const [addCert, setAddCert] = useState('');
+    const [addCertNewDate, setAddCertNewDate] = useState();
 
     // Used to load certification as default option for a specific certificate when 'Modify' is selected
     const [modDefaultOption, setModDefaultOption] = useState(0);
@@ -43,23 +48,39 @@ export default function Home() {
     const handleShowDelete = () => setShowDelete(true);     //
     // DO NOT TOUCH (unless adding or removing a state function)
 
+    const userId = UserConstants.getLocalStorage('userId');
     // Called when a 'Modify' modal is opened, calls all necessary state functions
     const modHandler = (date, exp, index) => {
-        setModDefaultOption(index)
+        setModDefaultOption(userCertList[index])
         setModDate(new Date(date).toISOString().slice(0,10))
         setModExpiry(new Date(exp).toISOString().slice(0,10))
         handleShowModify()
      }
 
-    const delHandler = (id) => {
-        setDelId(id)
+    const delHandler = (idx) => {
+
+        setDelId(userCertList[idx].id);
         handleShowDelete()
     }
 
     // Controller function to create a new certificate
     const createCertificate = (certification, certDate, certExpiry) => {
+        console.log(certification)
         // Add logic here to create a new certificate object using the values from the form elements
         // and add it to the `data` array
+        axios.post(`https://conscea-backend.azurewebsites.net/api/CertArchive/AddCertification?UserId=${userId}&CertId=${certification}&CertifiedDate=${certDate}`)
+            .then(r=>{
+                console.log(r);
+                if (r.status!=200) {
+                    handleCloseAdd();
+                    alert(r.data);
+                    return;
+                }
+                handleCloseAdd();
+                getUserCerts();
+
+                
+            });
     }
 
     // Controller function to update an existing certificate
@@ -68,12 +89,18 @@ export default function Home() {
         // using the values from the form elements
 
         axios
-            .post("http://localhost:5000/api/CertArchive/UpdateDates", delId)
-            .then((res) => 
-                console.log(res),
-                getUserCerts(),
-                formatUCerts()
-            )
+            .put(`https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertfiedDate=${modDate}`)
+            .then((res) => {
+                console.log(res);
+                if (res.status!=200) {
+                    handleCloseModify();
+                    alert(res.data);
+                    return;
+                }
+                handleCloseModify();
+                getUserCerts();
+//              formatUCerts();
+            })
             .catch((res) => console.log(res))
     }
 
@@ -82,74 +109,98 @@ export default function Home() {
         // Add logic here to remove the certificate object with the ID `id` from the `data` array
 
         axios
-            .post("http://localhost:5000/api/CertArchive/AddCertification", delId)
-            .then((res) => console.log(res))
+            .delete(`https://conscea-backend.azurewebsites.net/api/CertArchive/${delId}`)
+            .then((res) => {
+                console.log(res)
+                if (res.status!=200) {
+                    handleCloseDelete();
+                    alert(res.data);
+                    return;
+                }
+                handleCloseDelete();
+                getUserCerts();
+            })
             .catch((res) => console.log(res))
     }
 
     async function getCerts() {
         await axios
-            .get("http://localhost:5000/CertInfo")
+            .get("https://conscea-backend.azurewebsites.net/CertInfo")
             .then((response) => {
                 setCertList(response.data)
             })
             .catch((error) => console.log(error))
     }
 
-    async function getUserCerts() {
-        if (userCertList.length === 0) {
-            await axios
-                .get("http://localhost:5000/api/CertArchive/1241")
-                .then((response) => {
-                    setUserCertList(response.data)
-                })
-                .catch((error) => console.log(error))
-        }
+    function getUserCerts() {
+        axios
+            .get("https://conscea-backend.azurewebsites.net/api/CertArchive/"+userId)
+            .then((response) => {
+                console.log(response.data)
+                for (let i = 0; i < response.data.length; ++i) {
+                    let curr = response.data[i].certifiedDate;
+                    response.data[i].certifiedDate = new Date(stringToDate(curr, "yyyy-mm-dd", "-")).toLocaleString("en-US").split(',')[0]
+                    curr = response.data[i].expiryDate;
+                    if (curr!=null) {
+                        let tmp = new Date(stringToDate(curr, "yyyy-mm-dd", "-"));
+                        if (Date.now() < tmp)
+                            response.data[i].status = "Certified"
+                        else
+                            response.data[i].status = "Expired!"
+                        response.data[i].expiryDate = tmp.toLocaleString("en-US").split(',')[0]
+                    } else {
+                        response.data[i].status = "Certified"
+                    }
+                }
+                setUserCertList(response.data)
+            })
+            .catch((error) => console.log(error))
     }
 
-    async function formatUCerts() {
+    /*async function formatUCerts() {
         let count = 0
         const currentDate = Date.now()
         console.log("INSIDE FORMATUCERTS")
         userCertList.forEach(uCert => {
             // TODO: Fix displaying date as string AND fix status correction
             let tempCert = [...userCertList]
-            tempCert[count].certifiedDate = new Date(uCert.certifiedDate)
+            tempCert[count].certifiedDate = new Date(stringToDate(uCert.certifiedDate, "yyyy-mm-dd", "-"));
 
             if (tempCert[count].expiryDate === null || tempCert[count].expiryDate === "Never") {
                 tempCert[count].expiryDate = "Never"
             } else {
-                tempCert[count].expiryDate = new Date(uCert.expiryDate)
+                tempCert[count].expiryDate = new Date(stringToDate(uCert.expiryDate, "yyyy-mm-dd", "-"));// new Date(uCert.expiryDate)
             }
             
             if (tempCert[count].expiryDate === "Never" || (tempCert[count].certifiedDate < currentDate && tempCert[count].expiryDate > currentDate)) {
                 tempCert[count].status = "Certified"
                 if (tempCert[count].expiryDate !== "Never") {
-                    tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString()
+                    tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString('en-US')
                 }
             } else {
                 tempCert[count].status = "Expired!"
             }
 
-            tempCert[count].certifiedDate = tempCert[count].certifiedDate.toLocaleDateString()
+            tempCert[count].certifiedDate = tempCert[count].certifiedDate.toLocaleDateString('en-US')
             setUserCertList(tempCert)
             console.log(userCertList[count].certifiedDate)
             count++
         });
-    }
+        setUserCertList(userCertList)
+
+    }*/
 
     // renders certification catalogue upon navigation to page
     useEffect(() => {
         console.log("Effect!!")
         getUserCerts()
         getCerts()
-        formatUCerts()
     }, []);
 
     // Allows for certificates to be listed in a dropdown
     const certOptions = certList.map((certInfo) => {
         return {
-            value: certInfo.Id,
+            value: certInfo.id,
             label: certInfo.name,
         }
     })
@@ -203,17 +254,17 @@ export default function Home() {
                 <div className="addnewcert">
                     <div className="formSegment">
                         <label for="certificate"> Certificate </label>
-                        <Select options={certOptions} isSearchable id="certificate"></Select>
+                        <Select options={certOptions} isSearchable id="certificate" onChange={e=>setAddCert(e.value)}></Select>
                     </div>
                     <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
-                        <input type="date" id="certDate"></input>
+                        <input type="date" id="certDate" onChange={e=>setAddCertNewDate(e.target.value)}></input>
                     </div>
                 </div>
             </form>
             </Modal.Body>
             <Modal.Footer>
-            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => createCertificate()}>
+            <Button className="modalbtn" type="submit" id="submit_new_cert" onClick={() => createCertificate(addCert, addCertNewDate)}>
                 Add Certificate
             </Button>
             <Button className="modalbtn" onClick={handleCloseAdd}>
@@ -232,7 +283,8 @@ export default function Home() {
                 <div className="modifycert">
                     <div className="formSegment">
                         <label for="certificate"> Certificate </label>
-                        <Select options={certOptions} defaultValue={certOptions[modDefaultOption]} isSearchable id="certificate"></Select>
+                        {/*<Select options={certOptions} defaultValue={certOptions[modDefaultOption]} isSearchable id="certificate"></Select>*/}
+                        <p>{modDefaultOption.certId}</p>
                     </div>
                     <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>

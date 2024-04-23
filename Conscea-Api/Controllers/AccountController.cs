@@ -30,8 +30,33 @@ public class AccountController : ControllerBase {
         } 
     }
 
-    //[HttpPost("{}")]
-    //public async Task<IActionResult> ChangePassword(string username, [Required] [FromBody] string hexHash) {}
+    [HttpPost("ChangePass")]
+    public async Task<IActionResult> ChangePassword([Required] [FromBody] NewPassDTO body) {
+        var outcome = await _accountService.Login(body.Username, body.OldPassword);
+        if (0 > outcome.Item1) {
+            return outcome.Item1 switch {
+                AccountActionResult.USERNAME_DNE => NotFound("User with given username does not exist."),
+                AccountActionResult.INVALID_DIGEST => BadRequest("Malformed SHA256 digest in request body."),
+                AccountActionResult.WRONG_PASSWORD => BadRequest("Wrong password."),
+                _ => BadRequest("Undefined state."),
+            };
+        }
+
+        var outcome2 = await _accountService.ChangePassword(body.Username, body.NewPassword);
+        if (0 > outcome2) {
+            return outcome2 switch {
+                AccountActionResult.USERNAME_DNE => NotFound("User with given username does not exist."),
+                AccountActionResult.INVALID_DIGEST => BadRequest("Malformed SHA256 digest in request body."),
+                AccountActionResult.WRONG_PASSWORD => BadRequest("Wrong password."),
+                _ => BadRequest("Undefined state."),
+            };
+        }
+
+        return Ok("Password changed successfully.");
+
+
+
+    }
 
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {

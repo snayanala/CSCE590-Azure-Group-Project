@@ -25,6 +25,7 @@ public interface IAccountService {
     public Task<IEnumerable<AccountEntryDTO>?> GetAllAsync(); // see all users in db
     public Task<bool> DeleteUser(int id); // Delete user
     public Task<AccountEntryDTO> GetById(int id);
+    public Task<AccountActionResult> ChangePassword(string username, string newPassHex);
 }
 
 public enum AccountActionResult {

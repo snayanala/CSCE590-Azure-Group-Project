@@ -11,7 +11,7 @@ export default function Certificates() {
 
     const getCerts = () => {
         axios
-            .get("http://localhost:5000/CertInfo")
+            .get("https://conscea-backend.azurewebsites.net/CertInfo")
             .then((response) => {
                 setCertList(response.data)
             })

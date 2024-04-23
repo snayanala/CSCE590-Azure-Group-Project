@@ -22,10 +22,11 @@ export default function Profile() {
         "role": "lorem ipsum",
         "isOnline": false
     });
+    const [dataLoaded, setDataLoaded] = useState(false);
     const navigate = useNavigate();
     const userId = UserConstants.getLocalStorage("userId", "")
     async function Logout() {
-        return await axios.post('http://localhost:5000/Account/Logout?accountId=' + userId).then(
+        return await axios.post('https://conscea-backend.azurewebsites.net/Account/Logout?accountId=' + userId).then(
             async (rsp) => {
                 if (rsp.status!=200)
                     return navigate("/App");
@@ -36,9 +37,10 @@ export default function Profile() {
         )
     }
 
-    axios.get("http://localhost:5000/Account/"+userId).then(
+    axios.get("https://conscea-backend.azurewebsites.net/Account/"+userId).then(
         (rsp) => {
             setData(rsp.data);
+            setDataLoaded(true);
 
         });
  
@@ -54,7 +56,7 @@ export default function Profile() {
                     <tr>Username: {data2.username}</tr>
                 </table> */}
 
-                <table class="profile">
+                <table class="profile" hidden={!dataLoaded}>
                     <tr>{data.firstName} {data.lastName}</tr>
                     <tr>{data.role}</tr>
                     <tr>Email: {data.email}</tr>

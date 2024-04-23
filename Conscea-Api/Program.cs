@@ -20,9 +20,10 @@ class Program {
             options.AddPolicy(name: ConsceaAllowSpecificOrigins, policy => {
                 policy.WithOrigins(
                     builder.Configuration.GetValue<string[]>("AllowedOrigins") 
-                            ?? (new string[1] {"http://localhost:3000"}));
+                            ?? (new string[2] {"http://localhost:3000", "https://purple-ground-0970fd00f.5.azurestaticapps.net"}));
                 // Additional policy change, allows any origin to make 
                 // state-altering http req's like POST, PUT, etc
+                policy.AllowAnyMethod();
                 policy.AllowAnyHeader();
             });
             
@@ -56,7 +57,7 @@ class Program {
         
         // Configure the HTTP request pipeline.
         
-        if (true)//(app.Environment.IsDevelopment())
+        if (false)//(app.Environment.IsDevelopment())
         {
             // (...*): and then choose correct policy based on what app.Environment.IsDevelopment() returns later
             app.UseCors(ConsceaAllowAnyOrigins);

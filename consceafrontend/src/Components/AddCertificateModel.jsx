@@ -3,6 +3,28 @@ import { Modal, Button } from 'react-bootstrap';
 import Select from 'react-select';
 import axios from 'axios';
 
+    function handleAddCertificate2(title, date, exp) {
+        // Prepare the data to be sent to the backend
+        const postData = {
+            title: title,
+            dateIssued: date,
+            expirationDate: exp
+        };
+        console.log('Form handle add:');
+        console.log(postData);
+
+        try {
+            // API call to backend to save the certificate
+            axios.post('/api/certificates', postData);
+            alert('Certificate added successfully!');
+            handleCloseAdd(); // Close the modal after successful addition
+        } catch (error) {
+            console.error('Failed to add certificate:', error);
+            alert('Failed to add certificate!');
+        }
+    };
+
+
 const AddCertificateModal = ({ showAdd, handleCloseAdd }) => {
     const [certificate, setCertificate] = useState(null);
     const [certDate, setCertDate] = useState('');
@@ -14,17 +36,19 @@ const AddCertificateModal = ({ showAdd, handleCloseAdd }) => {
         // Add more certificate options here
     ];
 
-    const handleAddCertificate = async () => {
+    const handleAddCertificate = () => {
         // Prepare the data to be sent to the backend
         const postData = {
             title: certificate?.value,
             dateIssued: certDate,
             expirationDate: certExpiry
         };
+        console.log('Form handle add:');
+        console.log(postData);
 
         try {
             // API call to backend to save the certificate
-            await axios.post('/api/certificates', postData);
+            axios.post('/api/certificates', postData);
             alert('Certificate added successfully!');
             handleCloseAdd(); // Close the modal after successful addition
         } catch (error) {
@@ -62,7 +86,7 @@ const AddCertificateModal = ({ showAdd, handleCloseAdd }) => {
                 </form>
             </Modal.Body>
             <Modal.Footer>
-                <Button className="modalbtn" type="submit" onClick={handleAddCertificate}>
+                <Button className="modalbtn" type="submit" onClick={()=>handleAddCertificate2(certificate?.value, certDate, certExpiry)}>
                     Add Certificate
                 </Button>
                 <Button className="modalbtn" onClick={handleCloseAdd}>
