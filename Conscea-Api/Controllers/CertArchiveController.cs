@@ -19,7 +19,7 @@ public class CertArchiveController : ControllerBase
     [HttpGet("{userId}")]
     public async Task<ActionResult<IEnumerable<CertArchive>>> GetUserCertificates(int userId)
     {
-        var certs = await _certArchiveService.GetAllByUser(userId);
+        var certs = await _certArchiveService.GetAllByUserFixed(userId);
         if (certs == null || !certs.Any())
         {
             return NotFound($"No certificates found for user with ID {userId}.");
@@ -77,6 +77,16 @@ public class CertArchiveController : ControllerBase
         {
             return BadRequest($"Error deleting certification: {ex.Message}");
         }
+    }
+
+    [HttpDelete("{guid}")]
+    public async Task<ActionResult> DeleteCertification(Guid guid) {
+        try {
+            await _certArchiveService.DeleteCertification(guid);
+        } catch (KeyNotFoundException e) {
+            return NotFound(e.Message);
+        }
+        return Ok($"Deleted archive entry, \"{guid}\", from database.");
     }
     [HttpGet("All")]
     public async Task<ActionResult> GetAll() {

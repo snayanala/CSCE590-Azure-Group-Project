@@ -11,6 +11,8 @@ public interface ICertArchiveService {
     public Task AddCertification(int userId, string certId, DateTime certDate); // Add certification
     public Task AddCertification(int userId, string certId, DateTime certDate, DateTime expDate); // Add certification with specified exp. date
     public Task DeleteCertification(int userId, string certId); // Delete certification
+    public Task DeleteCertification(Guid archiveId);
     public Task UpdateDates(Guid Id, DateTime certDate, DateTime? expDate); // update dates
+    public Task<IEnumerable<CertArchiveEntryDTO>> GetAllByUserFixed(int userId);
     // public Task UpdateDates(int userId, string certId, DateTime certDate); // update dates
 }
