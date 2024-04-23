@@ -30,8 +30,8 @@ public class AccountController : ControllerBase {
         } 
     }
 
-    [HttpPost("")]
-    public async Task<IActionResult> ChangePassword(string username, [Required] [FromBody] string hexHash) {}
+    //[HttpPost("{}")]
+    //public async Task<IActionResult> ChangePassword(string username, [Required] [FromBody] string hexHash) {}
 
     [HttpPost("Login")]
     public async Task<IActionResult> Login([Required] string username, [Required] [FromBody] string hexHash) {
