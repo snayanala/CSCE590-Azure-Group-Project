@@ -15,7 +15,7 @@ public class CertDashEntryDTO {
         Grade = earner.Grade;
         Username = earner.Username;
         Certification = certificate.Id;
-        CertficationName = certificate.Name;
+        CertificationName = certificate.Name;
         Level = certificate.Level;
         Category = certificate.Category;
         
@@ -36,7 +36,7 @@ public class CertDashEntryDTO {
     /// The Cert ID? I think?
     /// </summary>
     public string? Certification {get;set;}
-    public string? CertficationName {get;set;}
+    public string? CertificationName {get;set;}
     
     public string? Level {get;set;}
     
