@@ -78,4 +78,8 @@ public class CertArchiveController : ControllerBase
             return BadRequest($"Error deleting certification: {ex.Message}");
         }
     }
+    [HttpGet("All")]
+    public async Task<ActionResult> GetAll() {
+        return Ok(await _certArchiveService.GetAllUsersCerts());
+    }
 }

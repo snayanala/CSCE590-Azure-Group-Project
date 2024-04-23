@@ -5,6 +5,7 @@
 
 using Conscea_Api.Data;
 using Conscea_Api.Models;
+using Conscea_Api.Models.DTOs;
 using Conscea_Api.Services.Exceptions;
 using Conscea_Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -73,6 +74,14 @@ public class CertArchiveService : ICertArchiveService
     }
 
 
+    private class DEntAccumulate {
+        public DEntAccumulate(CertDashEntryDTO[] init, int nextEmptyIndex) {
+            Entries = init;
+            Next = nextEmptyIndex;
+        }
+        public CertDashEntryDTO[] Entries {get;set;}
+        public int Next {get;set;}
+    }
     public async Task<IEnumerable<CertArchive>?> GetAllByUser(int userId)
     {
         var items = await _ctx.CertArchives.Where(cert => cert.AccountId == userId).Select(i => i).ToListAsync();
@@ -95,6 +104,34 @@ public class CertArchiveService : ICertArchiveService
                                 .ToListAsync();
 
         return certInfos;
+    }
+
+    
+    public async Task<IEnumerable<CertDashEntryDTO>> GetAllUsersCerts() {
+        CertArchive[] archive = await _ctx.CertArchives.ToArrayAsync();
+
+        // Get ID to entity dicts for both Account and CertInfo for quick access to their respective info
+        // when pulling up user certs for listing and returning
+        Dictionary<string, CertInfo> certs = await _ctx.CertInfos.ToDictionaryAsync(ci=>ci.Id);
+        Dictionary<int, Account> accs = await _ctx.Accounts.ToDictionaryAsync(acc=>acc.Id);
+
+
+        IEnumerable<CertDashEntryDTO> ret = 
+             archive.Aggregate(new DEntAccumulate(new CertDashEntryDTO[archive.Length], 0), 
+                (accum, next) => {
+                    Account? acc = accs.GetValueOrDefault(next.AccountId);
+                    if (acc is null)
+                        return accum;
+                    
+                    CertInfo? cert = certs.GetValueOrDefault(next.CertId);
+                    if (cert is null)
+                    return accum;
+
+                    accum.Entries[accum.Next++] = new CertDashEntryDTO(acc, cert, next.CertifiedDate);
+                    return accum;
+
+                }, accumulation=>accumulation.Entries);
+        return ret;
     }
  
     // TODO: 
