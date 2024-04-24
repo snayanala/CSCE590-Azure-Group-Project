@@ -24,6 +24,8 @@ export default function Home() {
     // Used to load expiry date for a specific certificate when 'Modify' is selected
     const [modExpiry, setModExpiry]  = useState(new Date().toLocaleDateString());
 
+    const [hasModExp, setHasModExp] = useState(true);
+
     // Used to load certId for deletion modal
     const [delId, setDelId] = useState();
     
@@ -78,8 +80,11 @@ export default function Home() {
                 }
                 handleCloseAdd();
                 getUserCerts();
-
-                
+            })
+            .catch(res => {
+                alert(res.response.data);
+                console.log(res);
+                handleCloseAdd();
             });
     }
 
@@ -87,8 +92,13 @@ export default function Home() {
     const updateCertificate = (id, certDate, certExpiry) => {
         // Add logic here to update the certificate object in the `data` array with the ID `id`
         // using the values from the form elements
+        var url = `https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertifiedDate=${modDate}`
+        if (hasModExp) {
+            url = url.concat(`&ExpiryDate=${modExpiry}`);
+        }
+      console.log(url);
         axios
-            .put(`https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertifiedDate=${modDate}`)
+            .put(url)
             .then((res) => {
                 console.log(res);
                 if (res.status!=200) {
@@ -96,11 +106,16 @@ export default function Home() {
                     alert(res.data);
                     return;
                 }
+                console.log(res.data);
                 handleCloseModify();
                 getUserCerts();
 //              formatUCerts();
             })
-            .catch((res) => console.log(res))
+            .catch((res) => {
+                alert(res.response.data);
+                console.log(res);
+                handleCloseModify();
+            })
     }
 
     // Controller function to delete a certificate
@@ -119,7 +134,11 @@ export default function Home() {
                 handleCloseDelete();
                 getUserCerts();
             })
-            .catch((res) => console.log(res))
+            .catch((res) => {
+                console.log(res);
+                alert(res.response.data);
+                handleCloseDelete();
+            })
     }
 
     async function getCerts() {
@@ -288,6 +307,10 @@ export default function Home() {
                     <div className="formSegment">
                         <label for="certDate"> Certifcate Date </label>
                         <input type="date" id="certDate" value={modDate} onChange={e => setModDate(e.target.value)}></input>
+                        <label for="certDate"> Expiration Date </label>
+                        <input type="date" id="certDate" value={modExpiry} disabled={!hasModExp} onChange={e=>setModExpiry(e.target.value)}></input>
+                        <label for="enableExpiry"> Has Expiry? </label>
+                        <input type="checkbox" id="enableExpiry" checked={hasModExp} onChange={e=>setHasModExp(e.target.checked)}></input>
                     </div>
                 </div>
             </form>

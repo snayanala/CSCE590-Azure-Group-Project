@@ -103,8 +103,7 @@ export default class Dashboard extends Component {
         let numerator = 0
         let denominator = 0
         tempRows.forEach(e => {
-            if (e.certDate === null) {
-                denominator++;
+            if (e.certDate === null || e.certDate === "N/A") {  // Adoption rate should leave out those who never earned it.
                 return;
             }
             if (e.certDate.substr(e.certDate.length - 4) === this.state.year.toString()) {

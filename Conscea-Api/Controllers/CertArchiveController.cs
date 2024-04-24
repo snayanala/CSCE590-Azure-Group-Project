@@ -58,6 +58,10 @@ public class CertArchiveController : ControllerBase
             await _certArchiveService.UpdateDates(id, CertifiedDate, ExpiryDate);
             return Ok("Certification dates updated successfully.");
         }
+        catch (KeyNotFoundException ex) 
+        {
+            return NotFound(ex.Message);
+        }
         catch (Exception ex)
         {
             return BadRequest($"Error updating certification: {ex.Message}");
