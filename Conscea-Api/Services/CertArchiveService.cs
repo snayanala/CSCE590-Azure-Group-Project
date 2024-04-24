@@ -279,7 +279,7 @@ public class CertArchiveService : ICertArchiveService
         // Find the specific certification entry for the given user and certification IDs
         // var cert = await _ctx.CertArchives
         //                     .FirstOrDefaultAsync(c => c.CertId == certId && c.AccountId == userId);
-        var cert = _ctx.CertArchives.Find(Id);
+        var cert = await _ctx.CertArchives.FindAsync(Id);
 
     
         // Check if the certification was actually found
@@ -289,16 +289,25 @@ public class CertArchiveService : ICertArchiveService
         }
 
         // Update the expiry date based on certDate plus 360 days
-        
-        cert.CertifiedDate = certDate;
-        if (expDate == null)
-            cert.ExpiryDate = certDate.AddDays(360); // assume it lasts for a year
 
         Account? acc = await _ctx.Accounts.FindAsync(cert.AccountId);
 
         if (acc is null) {
             throw new KeyNotFoundException($"Cert archive entry {Id} references a user Id, {cert.AccountId}, not found in DB");
         }
+
+        if (expDate < certDate) {
+            throw new Exception("Expiration date has to be later than certification date.");
+        }
+            
+        cert.CertifiedDate = certDate;
+        // regardless of whether expDate is null or not, update the date, since some certs dont expire.
+        cert.ExpiryDate = expDate;
+
+
+        // Save changes to the database
+        await _ctx.SaveChangesAsync();
+
 
         try
         {
@@ -322,10 +331,7 @@ public class CertArchiveService : ICertArchiveService
 
         
         
-        
 
-        // Save changes to the database
-        await _ctx.SaveChangesAsync();
     }
 
     public async Task DeleteCertification(Guid archiveId) {
