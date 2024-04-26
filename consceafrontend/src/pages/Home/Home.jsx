@@ -55,19 +55,27 @@ export default function Home() {
     const modHandler = (date, exp, index) => {
         setModDefaultOption(userCertList[index])
         setModDate(new Date(date).toISOString().slice(0,10))
-        setModExpiry(new Date(exp).toISOString().slice(0,10))
+        if (exp === "Never") {
+            setHasModExp(false)
+            const temp = new Date(date)
+            setModExpiry(new Date(temp.getFullYear() + 1, temp.getMonth(), temp.getDate()).toISOString().slice(0,10))
+        } else {
+            setModExpiry(new Date(exp).toISOString().slice(0,10))
+        }
+        
         handleShowModify()
      }
 
     const delHandler = (idx) => {
-
         setDelId(userCertList[idx].id);
         handleShowDelete()
     }
 
     // Controller function to create a new certificate
-    const createCertificate = (certification, certDate, certExpiry) => {
+    const createCertificate = (certification, certDate) => {
         console.log(certification)
+        const tempExpDate = new Date(certDate)
+        const newExpDate = new Date(tempExpDate.getFullYear() + 1, tempExpDate.getMonth(), tempExpDate.getDate())
         // Add logic here to create a new certificate object using the values from the form elements
         // and add it to the `data` array
         axios.post(`https://conscea-backend.azurewebsites.net/api/CertArchive/AddCertification?UserId=${userId}&CertId=${certification}&CertifiedDate=${certDate}`)
@@ -85,7 +93,9 @@ export default function Home() {
                 alert(res.response.data);
                 console.log(res);
                 handleCloseAdd();
-            });
+            })
+
+        // window.location.reload()
     }
 
     // Controller function to update an existing certificate
@@ -93,10 +103,11 @@ export default function Home() {
         // Add logic here to update the certificate object in the `data` array with the ID `id`
         // using the values from the form elements
         var url = `https://conscea-backend.azurewebsites.net/api/CertArchive/UpdateCertification/${modDefaultOption.id}?CertifiedDate=${modDate}`
+        console.log(hasModExp)
         if (hasModExp) {
             url = url.concat(`&ExpiryDate=${modExpiry}`);
         }
-      console.log(url);
+        console.log(url);
         axios
             .put(url)
             .then((res) => {
@@ -109,13 +120,14 @@ export default function Home() {
                 console.log(res.data);
                 handleCloseModify();
                 getUserCerts();
-//              formatUCerts();
             })
             .catch((res) => {
                 alert(res.response.data);
                 console.log(res);
                 handleCloseModify();
             })
+
+        // window.location.reload()
     }
 
     // Controller function to delete a certificate
@@ -139,9 +151,12 @@ export default function Home() {
                 alert(res.response.data);
                 handleCloseDelete();
             })
+
+        window.location.reload()
     }
 
     async function getCerts() {
+        console.log(hasModExp)
         await axios
             .get("https://conscea-backend.azurewebsites.net/CertInfo")
             .then((response) => {
@@ -168,6 +183,7 @@ export default function Home() {
                         response.data[i].expiryDate = tmp.toLocaleString("en-US").split(',')[0]
                     } else {
                         response.data[i].status = "Certified"
+                        response.data[i].expiryDate = "Never"
                     }
                 }
                 setUserCertList(response.data)
@@ -175,42 +191,8 @@ export default function Home() {
             .catch((error) => console.log(error))
     }
 
-    /*async function formatUCerts() {
-        let count = 0
-        const currentDate = Date.now()
-        console.log("INSIDE FORMATUCERTS")
-        userCertList.forEach(uCert => {
-            // TODO: Fix displaying date as string AND fix status correction
-            let tempCert = [...userCertList]
-            tempCert[count].certifiedDate = new Date(stringToDate(uCert.certifiedDate, "yyyy-mm-dd", "-"));
-
-            if (tempCert[count].expiryDate === null || tempCert[count].expiryDate === "Never") {
-                tempCert[count].expiryDate = "Never"
-            } else {
-                tempCert[count].expiryDate = new Date(stringToDate(uCert.expiryDate, "yyyy-mm-dd", "-"));// new Date(uCert.expiryDate)
-            }
-            
-            if (tempCert[count].expiryDate === "Never" || (tempCert[count].certifiedDate < currentDate && tempCert[count].expiryDate > currentDate)) {
-                tempCert[count].status = "Certified"
-                if (tempCert[count].expiryDate !== "Never") {
-                    tempCert[count].expiryDate = tempCert[count].expiryDate.toLocaleDateString('en-US')
-                }
-            } else {
-                tempCert[count].status = "Expired!"
-            }
-
-            tempCert[count].certifiedDate = tempCert[count].certifiedDate.toLocaleDateString('en-US')
-            setUserCertList(tempCert)
-            console.log(userCertList[count].certifiedDate)
-            count++
-        });
-        setUserCertList(userCertList)
-
-    }*/
-
     // renders certification catalogue upon navigation to page
     useEffect(() => {
-        console.log("Effect!!")
         getUserCerts()
         getCerts()
     }, []);
@@ -259,8 +241,6 @@ export default function Home() {
             <button onClick={handleShowAdd} className="addnew">Add New</button>
             
         </main>
-
-        {/* TODO: In all modals, you will have to add small logic to existing forms to link them to controllers */}
 
                 {/* MODAL FOR ADDING A NEW CERTIFICATE */}
         <Modal show={showAdd} onHide={handleCloseAdd}>

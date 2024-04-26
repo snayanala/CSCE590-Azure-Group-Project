@@ -136,12 +136,7 @@ export default class Dashboard extends Component {
                 } else {
                     status = "Did not certify"
                 }
-/*                // Decides status of this employee/cert combo
-                if (cDate.getFullYear() == this.state.year) {
-                    status = "Certified"
-                } else {
-                    status = "Did not certify"
-                }*/
+
                 // prep data for datagrid
                 finalRows.push({
                     id: count,
